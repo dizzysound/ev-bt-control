@@ -2,3 +2,7 @@
 pub mod protocol;
 pub mod features;
 pub mod security;
+pub mod transport;
+pub mod service;
+#[cfg(feature = "ble")]
+pub mod ble;
