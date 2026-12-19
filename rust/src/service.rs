@@ -9,6 +9,7 @@ use serde_json::{json, Value};
 use std::collections::{BTreeMap, HashMap};
 use std::fmt;
 use std::path::PathBuf;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::sync::broadcast;
 
@@ -120,6 +121,25 @@ pub struct Data {
     pub lock: Option<Lock>,
 }
 
+impl Data {
+    /// Upper-case UUID-shaped speaker ids (older Rust builds saved them lower case on macOS).
+    pub fn canonicalize_ids(&mut self) {
+        use crate::transport::canon_id;
+        fn rekey<V>(m: &mut BTreeMap<String, V>) {
+            let old = std::mem::take(m);
+            for (k, v) in old { m.insert(canon_id(&k), v); }
+        }
+        rekey(&mut self.labels);
+        rekey(&mut self.input_labels);
+        for s in self.snapshots.values_mut() { rekey(&mut s.speakers); }
+        for g in self.groups.values_mut() { for m in g.members.iter_mut() { *m = canon_id(m); } }
+        for v in [&mut self.order, &mut self.removed] {
+            let mut seen = std::collections::HashSet::new();
+            *v = v.iter().map(|x| canon_id(x)).filter(|x| seen.insert(x.clone())).collect();
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct Speaker {
     pub id: String,
@@ -143,6 +163,8 @@ pub struct Controller {
     unlock_fails: u32,
     unlock_block_until: Option<Instant>,
     mute_memo: HashMap<(String, String), i64>,
+    /// Last full snapshot, readable without the controller lock (GET /api/state while BLE work runs).
+    cache: Arc<std::sync::Mutex<Value>>,
 }
 
 fn hex(b: &[u8]) -> String {
@@ -185,9 +207,13 @@ impl Controller {
             let text = std::fs::read_to_string(p).map_err(|e| CtrlError::Other(format!("data file: {e}")))?;
             data = serde_json::from_str(&text).map_err(|e| CtrlError::Other(format!("data file: {e}")))?;
         }
+        data.canonicalize_ids();
         let locked = data.lock.is_some();
-        Ok(Self { t: transport, path: store_path, speakers: BTreeMap::new(), data, locked, events: broadcast::channel(256).0,
-                  unlock_fails: 0, unlock_block_until: None, mute_memo: HashMap::new() })
+        let c = Self { t: transport, path: store_path, speakers: BTreeMap::new(), data, locked, events: broadcast::channel(256).0,
+                  unlock_fails: 0, unlock_block_until: None, mute_memo: HashMap::new(),
+                  cache: Arc::new(std::sync::Mutex::new(Value::Null)) };
+        c.refresh_cache();
+        Ok(c)
     }
 
     /// Subscribe to the event stream (state, change, connection, scenes, app).
@@ -195,11 +221,21 @@ impl Controller {
         self.events.subscribe()
     }
 
+    /// Handle to the cached snapshot. It is refreshed on every published event.
+    pub fn cache_handle(&self) -> Arc<std::sync::Mutex<Value>> {
+        self.cache.clone()
+    }
+
+    pub fn refresh_cache(&self) {
+        *self.cache.lock().unwrap() = self.snapshot();
+    }
+
     fn publish(&self, ev: Value) {
+        self.refresh_cache();
         let _ = self.events.send(ev); // no subscribers is fine; a lagging one gets Lagged and is closed by the API
     }
 
-    fn publish_state(&mut self) {
+    pub fn publish_state(&mut self) {
         let mut s = self.snapshot();
         s["type"] = json!("state");
         self.publish(s);

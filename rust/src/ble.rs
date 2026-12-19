@@ -55,7 +55,8 @@ impl BleTransport {
             let uuids: Vec<String> = props.services.iter().map(|u| u.to_string()).collect();
             let Some(model) = model_from_service_uuids(&uuids).or_else(|| model_from_name(&name)) else { continue };
             // macOS hides the address (all zeros): use the platform id there.
-            let id = if props.address == BDAddr::default() { p.id().to_string() } else { props.address.to_string() };
+            // Bleak shows CoreBluetooth's UUIDString in upper case; btleplug prints lower case. Match Python.
+            let id = if props.address == BDAddr::default() { crate::transport::canon_id(&p.id().to_string()) } else { props.address.to_string() };
             out.push(SpeakerInfo { id: id.clone(), name: if name.is_empty() { id.clone() } else { name }, model: model.into(),
                                    rssi: props.rssi.map(i32::from) });
             self.models.insert(id.clone(), model.into());
@@ -82,18 +83,29 @@ impl BleTransport {
             return Err(TransportError::Other("not an Evolve 50 / ELX200-18SP (service UUID not found)".into()));
         };
         self.models.insert(sid.into(), model.clone());
-        let chars = p.characteristics();
-        let mut by_uuid: HashMap<Uuid, &'static str> = HashMap::new();
-        for (key, w) in wires(&model).unwrap() {
-            let u = Uuid::parse_str(&w.uuid()).map_err(other)?;
-            if let Some(ch) = chars.iter().find(|c| c.uuid == u) {
-                if ch.properties.contains(CharPropFlags::NOTIFY) {
-                    p.subscribe(ch).await.map_err(other)?;
-                    by_uuid.insert(u, key);
+        let setup: TResult<(HashMap<Uuid, &'static str>, _)> = async {
+            let chars = p.characteristics();
+            let mut by_uuid: HashMap<Uuid, &'static str> = HashMap::new();
+            for (key, w) in wires(&model).unwrap() {
+                let u = Uuid::parse_str(&w.uuid()).map_err(other)?;
+                if let Some(ch) = chars.iter().find(|c| c.uuid == u) {
+                    if ch.properties.contains(CharPropFlags::NOTIFY) {
+                        p.subscribe(ch).await.map_err(other)?;
+                        by_uuid.insert(u, key);
+                    }
                 }
             }
-        }
-        let mut stream = p.notifications().await.map_err(other)?;
+            let stream = p.notifications().await.map_err(other)?;
+            Ok((by_uuid, stream))
+        }.await;
+        let (by_uuid, mut stream) = match setup {
+            Ok(x) => x,
+            Err(e) => {
+                // setup failed after the link came up: release it so the speaker is not left held
+                let _ = p.disconnect().await;
+                return Err(e);
+            }
+        };
         let (events, log, sid2, model2) = (self.events.clone(), self.log.clone(), sid.to_string(), model.clone());
         let task = tokio::spawn(async move {
             while let Some(n) = stream.next().await {
@@ -117,7 +129,12 @@ impl BleTransport {
     pub async fn disconnect(&mut self, sid: &str) -> TResult<()> {
         if let Some(t) = self.connected.remove(sid) {
             t.abort();
-            self.peripheral(sid)?.disconnect().await.map_err(other)?;
+        }
+        // tear the link down even when no notification task was registered
+        if let Some(p) = self.devices.get(sid) {
+            if p.is_connected().await.unwrap_or(false) {
+                p.disconnect().await.map_err(other)?;
+            }
         }
         Ok(())
     }

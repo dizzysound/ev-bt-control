@@ -71,6 +71,13 @@ pub fn check_write_gates(allow_writes: bool, confirmed: bool) -> TResult<()> {
     Ok(())
 }
 
+/// Python-compatible speaker id: UUID-shaped ids (macOS) are upper case, MAC ids already are.
+pub fn canon_id(s: &str) -> String {
+    let b = s.as_bytes();
+    let uuid = b.len() == 36 && b.iter().enumerate().all(|(i, c)| if [8, 13, 18, 23].contains(&i) { *c == b'-' } else { c.is_ascii_hexdigit() });
+    if uuid { s.to_ascii_uppercase() } else { s.to_string() }
+}
+
 fn now() -> f64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs_f64()).unwrap_or(0.0)
 }

@@ -215,7 +215,7 @@ pub async fn run(a: Args, no_args: bool) -> i32 {
     // Scan and connect in the background so the page is up at once.
     let bg = ctrl.clone();
     tokio::spawn(async move {
-        if let Err(e) = bg.lock().await.refresh(true).await {
+        if let Err(e) = crate::api::refresh_and_connect(&bg).await {
             log("WARNING", &format!("startup scan failed: {e}"));
         }
     });

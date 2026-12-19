@@ -45,6 +45,7 @@ impl Default for Options {
 
 struct AppState {
     ctrl: Ctl,
+    cache: Arc<StdMutex<Value>>,
     token: Option<String>,
     policy: Policy,
     limiter: StdMutex<RateLimiter>,
@@ -266,9 +267,18 @@ async fn auth_required(State(st): St) -> R {
 }
 
 async fn state(State(st): St) -> R {
-    let mut c = st.ctrl.lock().await;
-    c.pump();
-    ok(c.snapshot())
+    // BLE work holds the controller lock for up to minutes: serve the cached snapshot meanwhile.
+    match st.ctrl.try_lock() {
+        Ok(mut c) => {
+            c.pump();
+            c.refresh_cache();
+            ok(c.snapshot())
+        }
+        Err(_) => {
+            let v = st.cache.lock().unwrap().clone();
+            ok(v)
+        }
+    }
 }
 
 async fn specs(State(st): St) -> R {
@@ -309,16 +319,36 @@ async fn reset(State(st): St, Path(sid): Path<String>, b: Bytes) -> R {
     ok(json!({"speaker": sid, "scope": b.scope, "values": v}))
 }
 
+/// Connect every speaker one at a time. The controller lock is released between speakers,
+/// so reads and writes to other speakers are not stuck behind the whole sweep.
+pub async fn connect_each(ctrl: &Ctl) -> std::collections::BTreeMap<String, Value> {
+    let ids: Vec<String> = ctrl.lock().await.speakers.keys().cloned().collect();
+    for id in &ids {
+        let _ = ctrl.lock().await.connect(id).await;
+    }
+    let c = ctrl.lock().await;
+    ids.into_iter().filter_map(|s| {
+        let sp = c.speakers.get(&s)?;
+        Some((s, json!({"connection": sp.connection, "error": sp.error})))
+    }).collect()
+}
+
+/// Scan (lock held for the scan only), then connect each speaker in turn.
+pub async fn refresh_and_connect(ctrl: &Ctl) -> Result<(), CtrlError> {
+    ctrl.lock().await.refresh(false).await?;
+    connect_each(ctrl).await;
+    ctrl.lock().await.publish_state();
+    Ok(())
+}
+
 async fn discovery(State(st): St) -> R {
-    let mut c = st.ctrl.lock().await;
-    c.refresh(true).await?;
-    ok(c.snapshot())
+    refresh_and_connect(&st.ctrl).await?;
+    ok(st.ctrl.lock().await.snapshot())
 }
 
 async fn connect_all(State(st): St) -> R {
-    let mut c = st.ctrl.lock().await;
-    let results = c.connect_all().await;
-    let mut s = c.snapshot();
+    let results = connect_each(&st.ctrl).await;
+    let mut s = st.ctrl.lock().await.snapshot();
     s["connect_results"] = json!(results);
     ok(s)
 }
@@ -541,14 +571,62 @@ const ROUTES: &[(&str, &str)] = &[
     ("get", "/api/wire-log"),
 ];
 
+/// Request body schema for a route, by method and path (mirrors the Python models).
+fn body_schema(m: &str, p: &str) -> Option<Value> {
+    let confirm = json!({"type": "boolean", "default": false});
+    let obj = |props: Value, req: &[&str]| json!({"type": "object", "properties": props, "required": req});
+    let s = if p.ends_with("/step") {
+        obj(json!({"delta": {"type": "number"}, "confirm": confirm}), &["delta"])
+    } else if p.ends_with("/cycle") {
+        obj(json!({"delta": {"type": "integer", "minimum": -20, "maximum": 20, "default": 1}, "confirm": confirm}), &[])
+    } else if p.ends_with("/toggle") {
+        obj(json!({"confirm": confirm}), &[])
+    } else if p.ends_with("/recall") {
+        obj(json!({"confirm": confirm, "speakers": {"type": "array", "items": {"type": "string"}}}), &[])
+    } else if p.ends_with("/reset") {
+        obj(json!({"scope": {"type": "string", "maxLength": 16}, "confirm": confirm}), &[])
+    } else if m == "patch" && p.contains("/settings/") {
+        obj(json!({"value": {}, "confirm": confirm}), &["value"])
+    } else if p.ends_with("/order") {
+        obj(json!({"to": {"type": "integer"}}), &["to"])
+    } else if p.ends_with("/label") {
+        obj(json!({"label": {"type": ["string", "null"]}}), &[])
+    } else if p.ends_with("/rename") {
+        obj(json!({"new_name": {"type": "string"}}), &["new_name"])
+    } else if p.starts_with("/api/scenes/{name}") && m == "put" {
+        obj(json!({"keys": {"type": ["array", "null"], "items": {"type": "string"}}, "scope": {"type": "string"},
+                   "speakers": {"type": ["array", "null"], "items": {"type": "string"}}}), &[])
+    } else if p.starts_with("/api/groups/{name}") && m == "put" {
+        obj(json!({"members": {"type": "array", "items": {"type": "string"}}, "label": {"type": ["string", "null"]},
+                   "icon": {"type": ["string", "null"]}}), &["members"])
+    } else if p.starts_with("/api/app-settings/") && m == "put" {
+        obj(json!({"value": {}}), &["value"])
+    } else if p.starts_with("/api/protection/") {
+        obj(json!({"password": {"type": "string"}}), &[])
+    } else {
+        return None;
+    };
+    Some(s)
+}
+
 async fn openapi() -> R {
     let mut paths = serde_json::Map::new();
     for (m, p) in ROUTES {
-        paths.entry(p.to_string()).or_insert_with(|| json!({})).as_object_mut().unwrap()
-            .insert(m.to_string(), json!({"responses": {"200": {"description": "OK"}}}));
+        let params: Vec<Value> = p.split('/').filter_map(|seg| seg.strip_prefix('{').and_then(|s| s.strip_suffix('}')))
+            .map(|n| json!({"name": n, "in": "path", "required": true, "schema": {"type": "string"}})).collect();
+        let mut op = json!({"parameters": params, "responses": {"200": {"description": "OK"}}});
+        if let Some(sch) = body_schema(m, p) {
+            op["requestBody"] = json!({"required": false, "content": {"application/json": {"schema": sch}}});
+        }
+        if *m == "get" && *p == "/api/auth-required" {
+            op["security"] = json!([]);
+        }
+        paths.entry(p.to_string()).or_insert_with(|| json!({})).as_object_mut().unwrap().insert(m.to_string(), op);
     }
     ok(json!({"openapi": "3.1.0", "info": {"title": "EV BT control", "version": env!("CARGO_PKG_VERSION"),
         "description": "Local control of EV QuickSmart speakers. Simulated unless started with a real transport."},
+        "components": {"securitySchemes": {"bearer": {"type": "http", "scheme": "bearer"}}},
+        "security": [{"bearer": []}],
         "paths": paths}))
 }
 
@@ -628,8 +706,10 @@ fn spawn_pump(ctrl: &Ctl) {
 /// Build the router. Call inside a tokio runtime (it starts the notification timer).
 pub fn router(ctrl: Ctl, o: Options) -> Router {
     spawn_pump(&ctrl);
+    let cache = ctrl.try_lock().expect("controller is not shared yet").cache_handle();
     let st = Arc::new(AppState {
         ctrl,
+        cache,
         token: o.token.filter(|t| !t.is_empty()),
         policy: Policy::new(&o.bind_host, &o.allowed_hosts, &o.allowed_origins),
         limiter: StdMutex::new(o.limiter),

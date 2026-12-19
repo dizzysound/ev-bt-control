@@ -656,3 +656,22 @@ async fn ws_auth_timeout_closes_4408() {
     let mut ws = connect(addr, &[]).await.unwrap();
     assert_eq!(close_code(&mut ws).await, 4408);
 }
+
+#[tokio::test]
+async fn openapi_declares_path_params_and_bodies() {
+    let t = mk("oapi").await;
+    let (_, d) = t.get("/api/openapi.json").await;
+    let op = &d["paths"]["/api/speakers/{sid}/settings/{key}"]["patch"];
+    let names: Vec<&str> = op["parameters"].as_array().unwrap().iter().map(|p| p["name"].as_str().unwrap()).collect();
+    assert_eq!(names, ["sid", "key"]);
+    assert!(op["requestBody"]["content"]["application/json"]["schema"]["properties"]["value"].is_object());
+}
+
+#[tokio::test]
+async fn state_is_served_while_controller_is_busy() {
+    let t = mk("busy").await;
+    let _held = t.ctrl.lock().await; // a long BLE operation holds the lock
+    let (c, d) = tokio::time::timeout(std::time::Duration::from_secs(2), t.get("/api/state")).await.expect("state blocked");
+    assert_eq!(c, 200);
+    assert_eq!(d["speakers"].as_array().unwrap().len(), 3);
+}

@@ -329,3 +329,20 @@ mod ble {
         assert!(matches!(e, TransportError::NotConnected(_)), "{e:?}");
     }
 }
+
+#[test]
+fn macos_style_ids_are_upper_case_and_saved_ids_migrate() {
+    use evbt::transport::canon_id;
+    assert_eq!(canon_id("12345678-abcd-ef01-2345-6789abcdef01"), "12345678-ABCD-EF01-2345-6789ABCDEF01");
+    assert_eq!(canon_id("aa:bb:cc:dd:ee:ff"), "aa:bb:cc:dd:ee:ff");
+    assert_eq!(canon_id("sim-1"), "sim-1");
+    let p = tmp("canon");
+    let lower = "12345678-abcd-ef01-2345-6789abcdef01";
+    std::fs::write(&p, json!({"order": [lower], "labels": {lower: "Left"}, "removed": [lower],
+        "groups": {"g": {"members": [lower], "label": "g", "icon": ""}}}).to_string()).unwrap();
+    let c = Controller::new(sim(), Some(p)).unwrap();
+    let up = lower.to_ascii_uppercase();
+    assert_eq!(c.data.order, [up.clone()]);
+    assert_eq!(c.data.labels.get(&up).map(String::as_str), Some("Left"));
+    assert_eq!(c.data.groups["g"].members, [up]);
+}
