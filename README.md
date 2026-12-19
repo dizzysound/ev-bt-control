@@ -16,7 +16,7 @@ Simulated speakers are the default, so you can try everything without hardware. 
 1. Download `evbt-<version>-windows-x64.zip`, right-click it, choose **Extract All**.
 2. Open the extracted `evbt-<version>-windows-x64` folder (keep everything in it together) and double-click `evbt.exe`. A window opens and your browser shows the control page. Closing the window stops it.
 3. **SmartScreen** says "Windows protected your PC": click **More info**, then **Run anyway**.
-4. First run makes the API token and prints where it is. The page asks for it once. To read it, open PowerShell in that folder and run `.\evbt.exe --show-token`.
+4. First run makes the API token and opens the pairing page (**Pair a device**). On the iPad, scan its QR code: no typing. The page on this PC and the Stream Deck plugin need no token entry. Later, open **EV Speaker Control - pair a device** from the Start menu (installed by `evbt.exe service install`) or run `evbt.exe pair`.
 5. Start at login (no admin): `.\evbt.exe service install` (undo: `service uninstall`, check: `service status`).
 
 ### macOS 11 or newer (Apple silicon and Intel)
@@ -24,14 +24,14 @@ Simulated speakers are the default, so you can try everything without hardware. 
 2. Drag **EV Speaker Control** to Applications and open it. Your browser shows the control page.
 3. **Gatekeeper** says the app cannot be checked: open **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to the app, then confirm.
 4. Allow **Bluetooth** when macOS asks (needed for real speakers). Quit the app from the Dock.
-5. First run makes the API token; the page asks for it once. Read it with `"/Applications/EV Speaker Control.app/Contents/MacOS/evbt" --show-token`.
+5. First run makes the API token and opens the pairing page. Scan its QR code with the iPad. `evbt service install` also puts a **pair a device** shortcut on the Desktop.
 6. Start at login (no admin): `"/Applications/EV Speaker Control.app/Contents/MacOS/evbt" service install`. Keep the app in Applications first. Open the app once by hand before this, so macOS asks for the Bluetooth permission.
 
 ### Linux (x64, glibc 2.35 or newer, for example Ubuntu 22.04+)
 1. `tar xzf evbt-<version>-linux-x64.tar.gz && cd evbt-<version>-linux-x64`
 2. `./evbt` and open http://127.0.0.1:8765/ (it also tries to open your browser).
 3. Real speakers need BlueZ 5.55+ running: `systemctl status bluetooth`. Your user must be able to use it over D-Bus (a normal desktop login can). On a headless box start a user session: `loginctl enable-linger $USER`.
-4. The token: `./evbt --show-token`. Start at login (systemd `--user`, no root): `./evbt service install`.
+4. Pair an iPad: `./evbt pair` opens the QR page. Start at login (systemd `--user`, no root): `./evbt service install`.
 
 ### Python users
 ```bash
@@ -41,6 +41,8 @@ evbt
 Needs Python 3.12. Install a pinned, hash-checked copy from a checkout instead with the commands under **Develop**.
 
 ### First run and the API token
+The easy way: open `http://127.0.0.1:8765/pair` (or run `evbt pair`) **on the computer that runs evbt**. It shows a QR code for each address of the computer (tailnet first) and a Copy button. Only a request from that computer gets this page; any other client gets 404. Start evbt with `--host 0.0.0.0` (or `service install` with the LAN option) so other devices can reach it. The token travels after the `#` of the link, so it is not sent to the server or written to logs. The Stream Deck plugin on the same computer asks evbt for the token over loopback, so it needs no entry; a token typed in the plugin still wins.
+
 `evbt` creates a random API token on first start if none exists, and prints where it is (`token` in `%APPDATA%\evbt`, `~/Library/Application Support/evbt` or `~/.config/evbt`, readable only by you). The web page asks for the token once and keeps it in your browser. `evbt --show-token` prints it. The data file (scenes, labels, groups) lives in the same folder.
 
 ### Stream Deck
@@ -70,7 +72,7 @@ pip install --require-hashes -r requirements.lock; pip install --no-deps -e .
 evbt
 ```
 
-Open http://127.0.0.1:8765/. The page asks once for the **API token**; get it with `evbt --show-token`.
+Open http://127.0.0.1:8765/. On this computer the page needs no token. On another device, open http://127.0.0.1:8765/pair on the computer that runs evbt and scan the QR code; or get the token with `evbt --show-token`.
 
 Real speakers (read-only until you opt in):
 ```bash

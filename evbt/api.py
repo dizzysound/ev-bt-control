@@ -361,6 +361,9 @@ def create_app(ctrl: Controller, token: str | None = None, bind_host: str = "127
     async def index():
         return FileResponse(WEB / "index.html")
 
+    from . import pair
+    pair.mount(app, token, bind_host)
+
     app.mount("/static", StaticFiles(directory=WEB), name="static")
     return app
 
@@ -398,6 +401,9 @@ def _migrate_legacy_data(dest: Path) -> None:
 def main(argv: list[str] | None = None):
     import uvicorn
     argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["pair"]:
+        from . import svc
+        raise SystemExit(svc.pair_main(argv[1:]))
     if argv[:1] == ["service"]:
         from . import svc
         raise SystemExit(svc.main(argv[1:]))
@@ -436,7 +442,7 @@ def main(argv: list[str] | None = None):
     loopback = a.host in LOOPBACK
     if a.no_auth and not loopback:
         p.error("--no-auth is only allowed with a loopback --host (127.0.0.1, localhost or ::1)")
-    tok = None
+    tok, created = None, False
     if not a.no_auth:
         tok, created = load_or_create_token()
         log.info("API token file: %s%s (show it with: evbt --show-token)", token_path(), " (created)" if created else "")
@@ -454,15 +460,18 @@ def main(argv: list[str] | None = None):
         page = f"http://127.0.0.1:{a.port}/"
     banner = f"evbt is running. Web page: {page}"
     if tok:
-        banner += f"\nAPI token (paste it into the web page when it asks): {token_path()}\n  show it with: evbt --show-token"
+        banner += (f"\nPair an iPad, phone or Stream Deck (no typing): open http://127.0.0.1:{a.port}/pair on this computer"
+                   f"\n  or run: evbt pair")
     if not a.log_file:
         print(banner, flush=True)
     else:
         log.info(banner.replace("\n", " | "))
     # A double-clicked app has no terminal arguments: open the page for the user.
+    # First start (the token was just made): open the pairing page, so setup needs no file hunting.
     if not a.no_browser and (getattr(sys, "frozen", False) or not argv):
         import threading, webbrowser
-        threading.Timer(1.5, webbrowser.open, args=(page,)).start()
+        first = bool(tok) and created
+        threading.Timer(1.5, webbrowser.open, args=(page + "pair" if first else page,)).start()
     uvicorn.run(app, host=a.host, port=a.port, log_level="info")
 
 

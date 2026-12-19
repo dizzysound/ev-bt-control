@@ -1,0 +1,5 @@
+.pair { max-width: 36rem; margin: 1rem auto; padding: 0 1rem; }
+.card { border: 1px solid #8884; border-radius: 8px; padding: 0 1rem; margin: 1rem 0; }
+.card svg { max-width: 100%; height: auto; }
+.card input { max-width: 100%; }
+.warn { color: #b45309; }

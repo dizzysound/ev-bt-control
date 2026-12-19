@@ -67,6 +67,59 @@ def target_path() -> Path:
     return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "systemd" / "user" / "evbt.service"
 
 
+def pair_url(port: int = 8765) -> str:
+    return f"http://127.0.0.1:{port}/pair"
+
+
+PAIR_TITLE = "EV Speaker Control - pair a device"
+
+
+def pair_shortcuts() -> list[Path]:
+    """Where the 'pair a device' shortcut goes on this system (it opens the pairing page in the browser)."""
+    if sys.platform == "win32":
+        home = Path(os.environ.get("USERPROFILE") or Path.home())
+        start = Path(os.environ.get("APPDATA") or home / "AppData" / "Roaming") / "Microsoft" / "Windows" / "Start Menu" / "Programs"
+        return [start / f"{PAIR_TITLE}.url", home / "Desktop" / f"{PAIR_TITLE}.url"]
+    if sys.platform == "darwin":
+        return [Path.home() / "Desktop" / f"{PAIR_TITLE}.webloc"]
+    return [Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "applications" / "evbt-pair.desktop"]
+
+
+def shortcut_text(path: Path, url: str) -> str:
+    if path.suffix == ".url":
+        return f"[InternetShortcut]\r\nURL={url}\r\n"
+    if path.suffix == ".webloc":
+        return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+                '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
+                f'<plist version="1.0">\n<dict>\n  <key>URL</key>\n  <string>{escape(url)}</string>\n</dict>\n</plist>\n')
+    return ("[Desktop Entry]\nType=Application\nName=" + PAIR_TITLE + "\nComment=Show the QR code that pairs an iPad or phone\n"
+            f"Exec=xdg-open {url}\nIcon=network-wireless\nTerminal=false\nCategories=Utility;\n")
+
+
+def install_pair_shortcuts(port: int) -> list[Path]:
+    made = []
+    for p in pair_shortcuts():
+        if p.parent.is_dir() or p.parent.name != "Desktop":     # a missing Desktop folder is skipped, not made
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(shortcut_text(p, pair_url(port)), encoding="utf-8")
+            made.append(p)
+    return made
+
+
+def pair_main(argv: list[str]) -> int:
+    """`evbt pair`: open the pairing page of the evbt that runs on this computer."""
+    p = argparse.ArgumentParser(prog="evbt pair", description="Open the page that pairs an iPad, phone or Stream Deck.")
+    p.add_argument("--port", type=int, default=8765)
+    p.add_argument("--no-browser", action="store_true", help="only print the address")
+    a = p.parse_args(argv)
+    url = pair_url(a.port)
+    print(url)
+    if not a.no_browser:
+        import webbrowser
+        webbrowser.open(url)
+    return 0
+
+
 def _run(args: list[str], check: bool = True) -> subprocess.CompletedProcess:
     return subprocess.run(args, capture_output=True, text=True, check=check)
 
@@ -92,7 +145,10 @@ def install(extra: list[str]) -> str:
         _run(["systemctl", "--user", "restart", NAME + ".service"])   # apply changed settings to a running copy
         msg = ("Started now and at every login. To also start it at boot, before you log in: "
                "loginctl enable-linger $USER")
-    return f"Installed: {path}\n{msg}\nLog file: {log_path()}"
+    port = int(extra[extra.index("--port") + 1]) if "--port" in extra else 8765
+    links = install_pair_shortcuts(port)
+    pair = "\nShortcut to pair a device: " + ", ".join(str(x) for x in links) if links else ""
+    return f"Installed: {path}\n{msg}\nLog file: {log_path()}{pair}\nTo pair an iPad: open {pair_url(port)} on this computer."
 
 
 def uninstall() -> str:
@@ -101,6 +157,9 @@ def uninstall() -> str:
         _run(["launchctl", "bootout", f"gui/{os.getuid()}/{LABEL}"], check=False)
     elif sys.platform.startswith("linux"):
         _run(["systemctl", "--user", "disable", "--now", NAME + ".service"], check=False)
+    for s in pair_shortcuts():
+        if s.exists():
+            s.unlink()
     if path.exists():
         path.unlink()
         if sys.platform.startswith("linux"):

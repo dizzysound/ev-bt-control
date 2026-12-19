@@ -2,14 +2,34 @@ import streamDeck, { action, SingletonAction } from "@elgato/streamdeck";
 import { apiBase } from "./api-url.js";
 
 // Thin client of the local evbt HTTP API. Per-key settings come from the property inspector.
+// No token typed in the plugin: ask the evbt on this computer for it (it answers only a loopback request).
+// A token typed in the property inspector always wins.
+let localToken = null;
+async function tokenFor(base, g) {
+  if (g.token) return g.token;
+  if (localToken === null && new URL(base).protocol === "http:") {
+    try {
+      const r = await fetch(base + "/api/pair-token", {redirect: "error"});
+      if (r.ok) localToken = (await r.json()).token || "";
+    } catch { /* the app is not running yet: try again on the next key press */ }
+  }
+  return localToken || "";
+}
+
 async function call(s, method, path, body) {
   const g = (await streamDeck.settings.getGlobalSettings()) || {};
-  const headers = {"Content-Type": "application/json"};
-  if (g.token) headers.Authorization = "Bearer " + g.token;
-  const r = await fetch(apiBase(s.url) + path, {
-    method, headers, redirect: "error",
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  const base = apiBase(s.url);
+  const send = async () => {
+    const headers = {"Content-Type": "application/json"};
+    const tok = await tokenFor(base, g);
+    if (tok) headers.Authorization = "Bearer " + tok;
+    return fetch(base + path, {
+      method, headers, redirect: "error",
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  };
+  let r = await send();
+  if (r.status === 401 && !g.token && localToken) { localToken = null; r = await send(); }   // token file was replaced
   if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`);
   return r.json();
 }
