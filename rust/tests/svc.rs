@@ -107,9 +107,44 @@ fn windows_script_is_utf16_with_bom() {
     assert!(f.calls.borrow().is_empty());
 }
 
+fn unit_text(p: &PathBuf) -> String {
+    let b = std::fs::read(p).unwrap();
+    if b.starts_with(&[0xFF, 0xFE]) {
+        let u: Vec<u16> = b[2..].chunks(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect();
+        String::from_utf16(&u).unwrap()
+    } else {
+        String::from_utf8(b).unwrap()
+    }
+}
+
+#[test]
+fn install_writes_host_and_port_on_every_platform() {
+    for (pf, name, rel) in [
+        (Platform::Linux, "hl", "xdg/systemd/user/evbt.service"),
+        (Platform::Mac, "hm", "home/Library/LaunchAgents/io.github.dizzysound.evbt.plist"),
+        (Platform::Windows, "hw", "appdata/Microsoft/Windows/Start Menu/Programs/Startup/evbt.vbs"),
+    ] {
+        let f = fake(pf, name);
+        assert_eq!(svc::main(s(&["install", "--transport", "sim", "--host", "0.0.0.0", "--port", "9100"]), &f.env), 0);
+        let t = unit_text(&f.root.join(rel));
+        assert!(t.contains("--host") && t.contains("0.0.0.0") && t.contains("9100"), "{name}: {t}");
+        let g = fake(pf, &format!("{name}2"));
+        assert_eq!(svc::main(s(&["install", "--transport", "sim"]), &g.env), 0);
+        assert!(!unit_text(&g.root.join(rel)).contains("--host"));
+    }
+}
+
 #[test]
 fn status_when_nothing_runs() {
     let f = fake(Platform::Linux, "status");
     let out = svc::status(&f.env, 1);
     assert!(out.contains("Installed at login: no") && out.contains("not reachable"), "{out}");
+}
+
+#[test]
+fn install_rejects_specific_address_host() {
+    let f = fake(Platform::Linux, "hr");
+    assert_eq!(svc::main(s(&["install", "--transport", "sim", "--host", "192.168.1.5"]), &f.env), 2);
+    assert_eq!(svc::main(s(&["install", "--transport", "sim", "--host", "::"]), &f.env), 2);
+    assert_eq!(svc::main(s(&["install", "--transport", "sim", "--host", "localhost"]), &f.env), 2);
 }

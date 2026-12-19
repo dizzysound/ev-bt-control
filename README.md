@@ -41,7 +41,7 @@ evbt
 Needs Python 3.12. Install a pinned, hash-checked copy from a checkout instead with the commands under **Develop**.
 
 ### First run and the API token
-The easy way: open `http://127.0.0.1:8765/pair` (or run `evbt pair`) **on the computer that runs evbt**. It shows a QR code for each address of the computer (tailnet first) and a Copy button. Only a request from that computer gets this page; any other client gets 404. Start evbt with `--host 0.0.0.0` (or `service install` with the LAN option) so other devices can reach it. The token travels after the `#` of the link, so it is not sent to the server or written to logs. The Stream Deck plugin on the same computer asks evbt for the token over loopback, so it needs no entry; a token typed in the plugin still wins. Note: any program or other user account on that computer can also read the token over loopback (the token file is private, but loopback is not); a web page in a browser cannot. On a shared computer, treat the token as shared with its local users.
+The easy way: open `http://127.0.0.1:8765/pair` (or run `evbt pair`) **on the computer that runs evbt**. It shows a QR code for each address of the computer (tailnet first) and a Copy button. Only a request from that computer gets this page; any other client gets 404. Start evbt with `--host 0.0.0.0` (or `service install --host 0.0.0.0`) so other devices can reach it. The token travels after the `#` of the link, so it is not sent to the server or written to logs. The Stream Deck plugin on the same computer asks evbt for the token over loopback, so it needs no entry; a token typed in the plugin still wins. Note: any program or other user account on that computer can also read the token over loopback (the token file is private, but loopback is not); a web page in a browser cannot. On a shared computer, treat the token as shared with its local users.
 
 `evbt` creates a random API token on first start if none exists, and prints where it is (`token` in `%APPDATA%\evbt`, `~/Library/Application Support/evbt` or `~/.config/evbt`, readable only by you). The web page asks for the token once and keeps it in your browser. `evbt --show-token` prints it. The data file (scenes, labels, groups) lives in the same folder.
 
@@ -52,7 +52,7 @@ Needs the Stream Deck app 7.1 or later. Download `evbt-<version>.streamDeckPlugi
 Download `evbt-companion-module-<version>.tgz`. In Companion open **Modules → Import module package** (Companion 3.5 or newer, or 4.x), pick the file, then add a connection of type "evbt-control" with host, port and the API token.
 
 ### Run at login
-`evbt service install` (or `uninstall`, `status`) works per user, with no admin or root: a Startup entry on Windows, a launchd LaunchAgent on macOS, a systemd `--user` unit on Linux. Options: `--transport sim|ble` (default `ble`), `--allow-writes`, `--port`. The log is `evbt.log` in the config folder.
+`evbt service install` (or `uninstall`, `status`) works per user, with no admin or root: a Startup entry on Windows, a launchd LaunchAgent on macOS, a systemd `--user` unit on Linux. Options: `--transport sim|ble` (default `ble`), `--allow-writes`, `--host` (bind address, default `127.0.0.1`; use `0.0.0.0` so an iPad can connect; only `0.0.0.0` and `127.0.0.1` are accepted, because the pair shortcut and `service status` connect to IPv4 127.0.0.1, which other binds (a specific address, `::`, `localhost`) may not serve), `--port`. The log is `evbt.log` in the config folder.
 
 ## Run from source
 
