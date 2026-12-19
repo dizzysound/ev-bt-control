@@ -1,0 +1,71 @@
+name: Rust
+
+# Tests the native rewrite on all three systems and builds the release binaries as artifacts.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: ["rust/**", "evbt/web/**", ".github/workflows/rust.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, macos-latest, windows-latest]
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Install libdbus (Linux Bluetooth)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
+      - run: cargo test --locked
+
+  release:
+    name: Binary (${{ matrix.name }})
+    needs: test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: windows-x64, os: windows-latest, target: x86_64-pc-windows-msvc, exe: evbt.exe}
+          - {name: macos-arm64, os: macos-latest, target: aarch64-apple-darwin, exe: evbt}
+          - {name: macos-x64, os: macos-15-intel, target: x86_64-apple-darwin, exe: evbt}
+          - {name: linux-x64, os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, exe: evbt}
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Install libdbus (Linux Bluetooth)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
+      - run: rustup target add ${{ matrix.target }}
+      - run: cargo build --release --locked --target ${{ matrix.target }}
+      - name: Smoke test (simulated speakers, API with token)
+        shell: bash
+        run: |
+          EXE="target/${{ matrix.target }}/release/${{ matrix.exe }}"
+          "$EXE" --no-browser --port 8799 --data "$RUNNER_TEMP/evbt-data.json" > "$RUNNER_TEMP/evbt.out" 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8799/api/auth-required && break; sleep 1; done
+          curl -fs http://127.0.0.1:8799/api/auth-required | grep -q '"required":true'
+          curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8799/api/state | grep -q 401
+          kill %1 || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evbt-rust-${{ matrix.name }}
+          path: rust/target/${{ matrix.target }}/release/${{ matrix.exe }}
+          if-no-files-found: error

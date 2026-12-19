@@ -57,10 +57,13 @@ jobs:
           N="evbt-${VERSION}-${{ matrix.name }}"
           case "$RUNNER_OS" in
             macOS) ditto -c -k --sequesterRsrc --keepParent "dist/EV Speaker Control.app" "out/$N.zip" ;;
-            Windows) mv dist/evbt "dist/$N" && (cd dist && 7z a -tzip "../out/$N.zip" "$N") ;;
-            Linux) mv dist/evbt "dist/$N" && tar -C dist -czf "out/$N.tar.gz" "$N" ;;
+            # Copy, not move: right after the smoke test Windows can still hold a lock on
+            # dist/evbt, and mv then fails with "Permission denied".
+            Windows) cp -r dist/evbt "dist/$N"; (cd dist && 7z a -tzip "../out/$N.zip" "$N") ;;
+            Linux) mv dist/evbt "dist/$N"; tar -C dist -czf "out/$N.tar.gz" "$N" ;;
           esac
-          ls -l out
+          # Fail here if nothing was packed (an empty out/ must not reach upload).
+          ls -l out/*
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: app-${{ matrix.name }}
