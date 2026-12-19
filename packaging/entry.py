@@ -48,11 +48,14 @@ def run():
             sys.stderr = open(os.devnull, "w")
         # Log to a file unless the user is at a console (or already chose a file): there is nowhere else to look.
         # Only server invocations get the option: service commands forward their arguments to a parser that rejects it.
-        for i, a in enumerate(argv):
-            if a == "--log-file" and i + 1 < len(argv):
-                log = Path(argv[i + 1])
-            elif a.startswith("--log-file="):
-                log = Path(a.split("=", 1)[1])
+        # Same parser rules as the server (abbreviations, last option wins), so the error paths name the file it uses.
+        import argparse
+        lp = argparse.ArgumentParser(add_help=False)
+        lp.add_argument("--log-file", type=Path)
+        try:
+            log = lp.parse_known_args(argv)[0].log_file
+        except SystemExit:
+            log = None
         if log is None and (not argv or not sys.stdout.isatty()) and argv[:1] != ["service"] and \
                 "--show-token" not in argv and "--check-imports" not in argv:
             log = log_path()
