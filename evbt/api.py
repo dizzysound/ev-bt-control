@@ -8,7 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-import asyncio, json, logging
+import asyncio, json, logging, os, shutil, sys
 from contextlib import asynccontextmanager
 from .security import Security, load_or_create_token, token_ok, bearer, token_path, config_dir, LOOPBACK
 from .service import Controller, Locked, Busy
@@ -370,9 +370,32 @@ def default_data_path() -> Path:
     return config_dir() / "evbt-data.json"
 
 
+def _migrate_legacy_data(dest: Path) -> None:
+    """Older versions kept evbt-data.json in the current folder. Copy it to dest once.
+
+    The copy goes to a temp file first and is published with a hard link, which fails if dest
+    already exists, so two first launches can never overwrite each other. The old file stays."""
+    legacy = Path.cwd() / "evbt-data.json"
+    if dest.exists() or not legacy.is_file():
+        return
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_name(f"{dest.name}.{os.getpid()}.tmp")
+    try:
+        shutil.copy2(legacy, tmp)
+        try:
+            os.link(tmp, dest)
+        except FileExistsError:
+            return
+        except OSError:                      # no hard links on this file system
+            if dest.exists():
+                return
+            os.replace(tmp, dest)
+        print(f"Copied your saved data from {legacy} to {dest}", file=sys.stderr)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
 def main(argv: list[str] | None = None):
-    import shutil
-    import sys
     import uvicorn
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["service"]:
@@ -395,13 +418,9 @@ def main(argv: list[str] | None = None):
     p.add_argument("--allowed-origin", action="append", default=[], metavar="URL",
                    help="extra browser Origin to accept, e.g. http://deck.local:8765 (repeatable)")
     a = p.parse_args(argv)
-    if a.data is None:
+    migrate = a.data is None
+    if migrate:
         a.data = default_data_path()
-        legacy = Path.cwd() / "evbt-data.json"      # older versions kept the file in the current folder
-        if not a.data.exists() and legacy.is_file():
-            a.data.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(legacy, a.data)             # copy, never overwrite; the old file stays
-            print(f"Copied your saved data from {legacy} to {a.data}", file=sys.stderr)
     a.data.parent.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s",
                         **({"filename": str(a.log_file), "encoding": "utf-8"} if a.log_file else {}))
@@ -424,6 +443,8 @@ def main(argv: list[str] | None = None):
     if not loopback:
         log.warning("listening on %s: anyone who can reach this port and has the token can control the speakers. "
                     "Use a trusted network only.", a.host)
+    if migrate:
+        _migrate_legacy_data(a.data)
     t = SimTransport() if a.transport == "sim" else BleakTransport(a.allow_writes)
     if a.transport == "ble" and not a.allow_writes:
         log.info("BLE writes are off (start with --allow-writes to enable them)")
