@@ -371,6 +371,7 @@ def default_data_path() -> Path:
 
 
 def main(argv: list[str] | None = None):
+    import shutil
     import sys
     import uvicorn
     argv = sys.argv[1:] if argv is None else argv
@@ -396,6 +397,11 @@ def main(argv: list[str] | None = None):
     a = p.parse_args(argv)
     if a.data is None:
         a.data = default_data_path()
+        legacy = Path.cwd() / "evbt-data.json"      # older versions kept the file in the current folder
+        if not a.data.exists() and legacy.is_file():
+            a.data.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(legacy, a.data)             # copy, never overwrite; the old file stays
+            print(f"Copied your saved data from {legacy} to {a.data}", file=sys.stderr)
     a.data.parent.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s",
                         **({"filename": str(a.log_file), "encoding": "utf-8"} if a.log_file else {}))

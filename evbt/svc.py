@@ -77,7 +77,7 @@ def install(extra: list[str]) -> str:
     path.parent.mkdir(parents=True, exist_ok=True)
     config_dir().mkdir(parents=True, exist_ok=True)
     if sys.platform == "win32":
-        path.write_text(script_windows(cmd), encoding="utf-8", newline="")
+        path.write_text(script_windows(cmd), encoding="utf-16", newline="")
         msg = "It starts the next time you log in. To start it now: double-click " + str(path)
     elif sys.platform == "darwin":
         path.write_text(plist_macos(cmd), encoding="utf-8")
@@ -88,7 +88,8 @@ def install(extra: list[str]) -> str:
     else:
         path.write_text(unit_file_linux(cmd), encoding="utf-8")
         _run(["systemctl", "--user", "daemon-reload"])
-        _run(["systemctl", "--user", "enable", "--now", NAME + ".service"])
+        _run(["systemctl", "--user", "enable", NAME + ".service"])
+        _run(["systemctl", "--user", "restart", NAME + ".service"])   # apply changed settings to a running copy
         msg = ("Started now and at every login. To also start it at boot, before you log in: "
                "loginctl enable-linger $USER")
     return f"Installed: {path}\n{msg}\nLog file: {log_path()}"

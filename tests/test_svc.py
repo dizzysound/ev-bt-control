@@ -49,10 +49,13 @@ def test_install_uninstall_roundtrip(fake_env, capsys):
     tmp, calls = fake_env
     assert svc.main(["install", "--transport", "sim", "--port", "9000"]) == 0
     f = tmp / "unit" / "evbt.file"
-    text = f.read_text()
+    text = f.read_text(encoding="utf-16" if sys.platform == "win32" else "utf-8")
     assert "9000" in text and "--no-browser" in text
     if sys.platform != "win32":
         assert calls, "a service manager command should run on macOS and Linux"
+    if sys.platform.startswith("linux"):
+        verbs = [c[2] for c in calls if c[:2] == ["systemctl", "--user"]]
+        assert "restart" in verbs and "--now" not in sum(calls, [])
     assert svc.main(["uninstall"]) == 0
     assert not f.exists()
     assert "Not installed" in svc.uninstall()
@@ -61,3 +64,10 @@ def test_install_uninstall_roundtrip(fake_env, capsys):
 def test_status_when_nothing_runs(fake_env):
     out = svc.status(port=1)
     assert "Installed at login: no" in out and "not reachable" in out
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows Startup script only")
+def test_windows_script_is_utf16_with_bom(fake_env):
+    tmp, _ = fake_env
+    svc.install([])
+    assert (tmp / "unit" / "evbt.file").read_bytes()[:2] == b"\xff\xfe"

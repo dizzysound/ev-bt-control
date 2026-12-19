@@ -14,7 +14,7 @@ Simulated speakers are the default, so you can try everything without hardware. 
 
 ### Windows 10/11 (64-bit)
 1. Download `evbt-<version>-windows-x64.zip`, right-click it, choose **Extract All**.
-2. Open the `evbt` folder and double-click `evbt.exe`. A window opens and your browser shows the control page. Closing the window stops it.
+2. Open the extracted `evbt-<version>-windows-x64` folder (keep everything in it together) and double-click `evbt.exe`. A window opens and your browser shows the control page. Closing the window stops it.
 3. **SmartScreen** says "Windows protected your PC": click **More info**, then **Run anyway**.
 4. First run makes the API token and prints where it is. The page asks for it once. To read it, open PowerShell in that folder and run `.\evbt.exe --show-token`.
 5. Start at login (no admin): `.\evbt.exe service install` (undo: `service uninstall`, check: `service status`).

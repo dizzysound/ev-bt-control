@@ -193,3 +193,20 @@ def test_ble_write_needs_connection_even_when_allowed():
     from evbt.transport import NotConnected
     with pytest.raises(NotConnected):
         asyncio.run(BleakTransport(True).write("x", "mode", "LIVE", confirmed=True))
+
+
+def test_legacy_data_file_is_copied_not_overwritten(tmp_path, monkeypatch):
+    import evbt.api as api
+    cfg = tmp_path / "cfg"
+    work = tmp_path / "work"
+    work.mkdir()
+    (work / "evbt-data.json").write_text('{"x": 1}')
+    monkeypatch.chdir(work)
+    monkeypatch.setattr(api, "config_dir", lambda: cfg)
+    monkeypatch.setattr("uvicorn.run", lambda *a, **k: None)
+    monkeypatch.setattr(api, "load_or_create_token", lambda: ("t", False))
+    api.main(["--no-browser"])
+    assert (cfg / "evbt-data.json").read_text() == '{"x": 1}'
+    (work / "evbt-data.json").write_text('{"x": 2}')
+    api.main(["--no-browser"])
+    assert (cfg / "evbt-data.json").read_text() == '{"x": 1}'
