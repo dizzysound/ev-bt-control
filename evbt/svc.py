@@ -145,7 +145,12 @@ def install(extra: list[str]) -> str:
         _run(["systemctl", "--user", "restart", NAME + ".service"])   # apply changed settings to a running copy
         msg = ("Started now and at every login. To also start it at boot, before you log in: "
                "loginctl enable-linger $USER")
-    port = int(extra[extra.index("--port") + 1]) if "--port" in extra else 8765
+    port = 8765
+    if "--port" in extra:
+        try:
+            port = int(extra[extra.index("--port") + 1])
+        except (IndexError, ValueError):
+            pass
     links = install_pair_shortcuts(port)
     pair = "\nShortcut to pair a device: " + ", ".join(str(x) for x in links) if links else ""
     return f"Installed: {path}\n{msg}\nLog file: {log_path()}{pair}\nTo pair an iPad: open {pair_url(port)} on this computer."

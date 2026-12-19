@@ -4,16 +4,22 @@ import { apiBase } from "./api-url.js";
 // Thin client of the local evbt HTTP API. Per-key settings come from the property inspector.
 // No token typed in the plugin: ask the evbt on this computer for it (it answers only a loopback request).
 // A token typed in the property inspector always wins.
-let localToken = null;
+const localTokens = new Map();   // base URL -> token, only for loopback bases, only non-empty
+const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]"]);
 async function tokenFor(base, g) {
   if (g.token) return g.token;
-  if (localToken === null && new URL(base).protocol === "http:") {
+  const u = new URL(base);
+  if (u.protocol !== "http:" || !LOOPBACK.has(u.hostname)) return "";
+  if (!localTokens.has(base)) {
     try {
       const r = await fetch(base + "/api/pair-token", {redirect: "error"});
-      if (r.ok) localToken = (await r.json()).token || "";
+      if (r.ok) {
+        const t = (await r.json()).token || "";
+        if (t) localTokens.set(base, t);
+      }
     } catch { /* the app is not running yet: try again on the next key press */ }
   }
-  return localToken || "";
+  return localTokens.get(base) || "";
 }
 
 async function call(s, method, path, body) {
@@ -29,7 +35,7 @@ async function call(s, method, path, body) {
     });
   };
   let r = await send();
-  if (r.status === 401 && !g.token && localToken) { localToken = null; r = await send(); }   // token file was replaced
+  if (r.status === 401 && !g.token && localTokens.delete(base)) r = await send();   // token file was replaced
   if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`);
   return r.json();
 }
