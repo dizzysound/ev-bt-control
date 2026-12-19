@@ -31,3 +31,11 @@ test('close() terminates every socket and blocks reopening', () => {
 	c.openSocket(() => {}, () => {})
 	assert.equal(c.sockets.size, 0)
 })
+
+test('invalid JSON from a 200 reply never reaches the exception', async () => {
+	const srv = createServer((req, res) => res.end('<html>secret-proxy-text</html>'))
+	await new Promise((r) => srv.listen(0, '127.0.0.1', r))
+	const c = new ApiClient({ host: '127.0.0.1', port: srv.address().port })
+	await assert.rejects(c.getState(), (e) => e.message === 'invalid JSON response')
+	srv.close()
+})

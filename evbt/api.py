@@ -318,8 +318,13 @@ def create_app(ctrl: Controller, token: str | None = None, bind_host: str = "127
             try:
                 first = json.loads(await asyncio.wait_for(sock.receive_text(), 5))
                 ok = isinstance(first, dict) and first.get("type") == "auth" and token_ok(token, first.get("token"))
-            except (ValueError, asyncio.TimeoutError, WebSocketDisconnect, RuntimeError):
+            except (ValueError, WebSocketDisconnect, RuntimeError):
                 ok = False
+            except asyncio.TimeoutError:
+                # no token arrived in time: not a bad token, so the browser keeps its saved one
+                log.warning("websocket auth timed out")
+                await sock.close(code=4408)
+                return
             if not ok:
                 log.warning("websocket auth failed")
                 await sock.close(code=1008)
