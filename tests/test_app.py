@@ -193,3 +193,70 @@ def test_ble_write_needs_connection_even_when_allowed():
     from evbt.transport import NotConnected
     with pytest.raises(NotConnected):
         asyncio.run(BleakTransport(True).write("x", "mode", "LIVE", confirmed=True))
+
+
+def test_legacy_data_file_is_copied_not_overwritten(tmp_path, monkeypatch):
+    import evbt.api as api
+    cfg = tmp_path / "cfg"
+    work = tmp_path / "work"
+    work.mkdir()
+    (work / "evbt-data.json").write_text('{"x": 1}')
+    monkeypatch.chdir(work)
+    monkeypatch.setattr(api, "config_dir", lambda: cfg)
+    monkeypatch.setattr("uvicorn.run", lambda *a, **k: None)
+    monkeypatch.setattr(api, "load_or_create_token", lambda: ("t", False))
+    api.main(["--no-browser"])
+    assert (cfg / "evbt-data.json").read_text() == '{"x": 1}'
+    (work / "evbt-data.json").write_text('{"x": 2}')
+    api.main(["--no-browser"])
+    assert (cfg / "evbt-data.json").read_text() == '{"x": 1}'
+
+
+def test_show_token_does_not_claim_data_path(tmp_path, monkeypatch):
+    import evbt.api as api
+    cfg = tmp_path / "cfg"
+    work = tmp_path / "work"
+    work.mkdir()
+    (work / "evbt-data.json").write_text('{"x": 1}')
+    monkeypatch.chdir(work)
+    monkeypatch.setattr(api, "config_dir", lambda: cfg)
+    monkeypatch.setattr(api, "load_or_create_token", lambda: ("t", False))
+    api.main(["--show-token"])
+    assert not (cfg / "evbt-data.json").exists()
+
+
+def test_migration_never_overwrites_existing_destination(tmp_path, monkeypatch):
+    import evbt.api as api
+    work = tmp_path / "work"
+    work.mkdir()
+    (work / "evbt-data.json").write_text('{"x": 2}')
+    monkeypatch.chdir(work)
+    dest = tmp_path / "cfg" / "evbt-data.json"
+    dest.parent.mkdir()
+    # a racing first launch publishes its file after our existence check
+    real_exists = type(dest).exists
+    def late(self):
+        r = real_exists(self)
+        if self == dest and not r:
+            dest.write_text('{"x": 1}')
+        return r
+    monkeypatch.setattr(type(dest), "exists", late)
+    api._migrate_legacy_data(dest)
+    monkeypatch.undo()
+    assert dest.read_text() == '{"x": 1}'
+    assert not list(dest.parent.glob("*.tmp"))
+
+def test_migrate_without_hard_links_never_overwrites(tmp_path, monkeypatch):
+    import evbt.api as api
+    work = tmp_path / "work"
+    work.mkdir()
+    (work / "evbt-data.json").write_text('{"x": 2}')
+    monkeypatch.chdir(work)
+    dest = tmp_path / "cfg" / "evbt-data.json"
+    def nolink(a, b):
+        raise OSError("no links")
+    monkeypatch.setattr(api.os, "link", nolink)
+    api._migrate_legacy_data(dest)
+    assert not dest.exists()
+    assert (work / "evbt-data.json").read_text() == '{"x": 2}'
+    assert not list(dest.parent.glob("*.tmp"))

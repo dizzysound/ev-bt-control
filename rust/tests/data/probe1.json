@@ -1,0 +1,780 @@
+{
+ "time": "2026-12-18T11:52:10.994917",
+ "scan": [
+  {
+   "addr": "AA:BB:CC:00:00:01",
+   "name": "ELX200-18SP Control",
+   "rssi": -52,
+   "uuids": [
+    "fea05c6a-0300-491c-b1fc-57806cdeac77"
+   ],
+   "mfr": {},
+   "svc_data": {}
+  },
+  {
+   "addr": "AA:BB:CC:00:00:02",
+   "name": "EVOLVE-50 Control",
+   "rssi": -44,
+   "uuids": [
+    "fea05c6a-0100-491c-b1fc-57806cdeac77"
+   ],
+   "mfr": {},
+   "svc_data": {}
+  },
+  {
+   "addr": "AA:BB:CC:00:00:03",
+   "name": "EVOLVE-50 Control",
+   "rssi": -70,
+   "uuids": [
+    "fea05c6a-0100-491c-b1fc-57806cdeac77"
+   ],
+   "mfr": {},
+   "svc_data": {}
+  }
+ ],
+ "gatt": {
+  "AA:BB:CC:00:00:01": {
+   "name": "ELX200-18SP Control",
+   "services": [
+    {
+     "uuid": "00001800-0000-1000-8000-00805f9b34fb",
+     "desc": "Generic Access Profile",
+     "chars": [
+      {
+       "uuid": "00002a00-0000-1000-8000-00805f9b34fb",
+       "handle": 2,
+       "props": [
+        "read"
+       ],
+       "desc": "Device Name",
+       "value": "454c583230302d3138535020436f6e74726f6c"
+      },
+      {
+       "uuid": "00002a01-0000-1000-8000-00805f9b34fb",
+       "handle": 4,
+       "props": [
+        "read"
+       ],
+       "desc": "Appearance",
+       "value": "0000"
+      },
+      {
+       "uuid": "00002a04-0000-1000-8000-00805f9b34fb",
+       "handle": 6,
+       "props": [
+        "read"
+       ],
+       "desc": "Peripheral Preferred Connection Parameters",
+       "value": "08000c0000002c01"
+      }
+     ]
+    },
+    {
+     "uuid": "00001801-0000-1000-8000-00805f9b34fb",
+     "desc": "Generic Attribute Profile",
+     "chars": [
+      {
+       "uuid": "00002a05-0000-1000-8000-00805f9b34fb",
+       "handle": 9,
+       "props": [
+        "read",
+        "indicate"
+       ],
+       "desc": "Service Changed",
+       "value": "00000000"
+      }
+     ]
+    },
+    {
+     "uuid": "fea05c6a-0300-491c-b1fc-57806cdeac77",
+     "desc": "Unknown",
+     "chars": [
+      {
+       "uuid": "fea05c6a-0101-491c-b1fc-57806cdeac77",
+       "handle": 53,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "f6"
+      },
+      {
+       "uuid": "fea05c6a-0118-491c-b1fc-57806cdeac77",
+       "handle": 56,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      },
+      {
+       "uuid": "fea05c6a-0120-491c-b1fc-57806cdeac77",
+       "handle": 59,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      },
+      {
+       "uuid": "fea05c6a-0117-491c-b1fc-57806cdeac77",
+       "handle": 62,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      },
+      {
+       "uuid": "fea05c6a-0113-491c-b1fc-57806cdeac77",
+       "handle": 65,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      },
+      {
+       "uuid": "fea05c6a-0114-491c-b1fc-57806cdeac77",
+       "handle": 68,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "000000000000000000000000"
+      },
+      {
+       "uuid": "fea05c6a-0121-491c-b1fc-57806cdeac77",
+       "handle": 71,
+       "props": [
+        "read",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      },
+      {
+       "uuid": "fea05c6a-0122-491c-b1fc-57806cdeac77",
+       "handle": 74,
+       "props": [
+        "read",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      },
+      {
+       "uuid": "fea05c6a-0123-491c-b1fc-57806cdeac77",
+       "handle": 77,
+       "props": [
+        "read",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      }
+     ]
+    },
+    {
+     "uuid": "0000180a-0000-1000-8000-00805f9b34fb",
+     "desc": "Device Information",
+     "chars": [
+      {
+       "uuid": "00002a29-0000-1000-8000-00805f9b34fb",
+       "handle": 81,
+       "props": [
+        "read"
+       ],
+       "desc": "Manufacturer Name String",
+       "value": "456c656374726f2d566f696365"
+      },
+      {
+       "uuid": "00002a24-0000-1000-8000-00805f9b34fb",
+       "handle": 83,
+       "props": [
+        "read"
+       ],
+       "desc": "Model Number String",
+       "value": "454c58323030"
+      },
+      {
+       "uuid": "00002a26-0000-1000-8000-00805f9b34fb",
+       "handle": 85,
+       "props": [
+        "read"
+       ],
+       "desc": "Firmware Revision String",
+       "value": "312e31"
+      }
+     ]
+    }
+   ]
+  },
+  "AA:BB:CC:00:00:02": {
+   "name": "EVOLVE-50 Control",
+   "services": [
+    {
+     "uuid": "00001800-0000-1000-8000-00805f9b34fb",
+     "desc": "Generic Access Profile",
+     "chars": [
+      {
+       "uuid": "00002a00-0000-1000-8000-00805f9b34fb",
+       "handle": 2,
+       "props": [
+        "read"
+       ],
+       "desc": "Device Name",
+       "value": "45564f4c56452d353020436f6e74726f6c"
+      },
+      {
+       "uuid": "00002a01-0000-1000-8000-00805f9b34fb",
+       "handle": 4,
+       "props": [
+        "read"
+       ],
+       "desc": "Appearance",
+       "value": "0000"
+      },
+      {
+       "uuid": "00002a04-0000-1000-8000-00805f9b34fb",
+       "handle": 6,
+       "props": [
+        "read"
+       ],
+       "desc": "Peripheral Preferred Connection Parameters",
+       "value": "08000c0000002c01"
+      }
+     ]
+    },
+    {
+     "uuid": "00001801-0000-1000-8000-00805f9b34fb",
+     "desc": "Generic Attribute Profile",
+     "chars": [
+      {
+       "uuid": "00002a05-0000-1000-8000-00805f9b34fb",
+       "handle": 9,
+       "props": [
+        "read",
+        "indicate"
+       ],
+       "desc": "Service Changed",
+       "value": "00000000"
+      }
+     ]
+    },
+    {
+     "uuid": "fea05c6a-0100-491c-b1fc-57806cdeac77",
+     "desc": "Unknown",
+     "chars": [
+      {
+       "uuid": "fea05c6a-0101-491c-b1fc-57806cdeac77",
+       "handle": 13,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "fa"
+      },
+      {
+       "uuid": "fea05c6a-0102-491c-b1fc-57806cdeac77",
+       "handle": 16,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "0800"
+      },
+      {
+       "uuid": "fea05c6a-0103-491c-b1fc-57806cdeac77",
+       "handle": 19,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "02"
+      },
+      {
+       "uuid": "fea05c6a-0104-491c-b1fc-57806cdeac77",
+       "handle": 22,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      },
+      {
+       "uuid": "fea05c6a-0105-491c-b1fc-57806cdeac77",
+       "handle": 25,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      },
+      {
+       "uuid": "fea05c6a-0106-491c-b1fc-57806cdeac77",
+       "handle": 28,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      },
+      {
+       "uuid": "fea05c6a-0107-491c-b1fc-57806cdeac77",
+       "handle": 31,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "0000"
+      },
+      {
+       "uuid": "fea05c6a-0108-491c-b1fc-57806cdeac77",
+       "handle": 34,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      },
+      {
+       "uuid": "fea05c6a-0109-491c-b1fc-57806cdeac77",
+       "handle": 37,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      },
+      {
+       "uuid": "fea05c6a-0110-491c-b1fc-57806cdeac77",
+       "handle": 40,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      },
+      {
+       "uuid": "fea05c6a-0111-491c-b1fc-57806cdeac77",
+       "handle": 43,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "01"
+      },
+      {
+       "uuid": "fea05c6a-0112-491c-b1fc-57806cdeac77",
+       "handle": 46,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      },
+      {
+       "uuid": "fea05c6a-0203-491c-b1fc-57806cdeac77",
+       "handle": 49,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      },
+      {
+       "uuid": "fea05c6a-0114-491c-b1fc-57806cdeac77",
+       "handle": 52,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "000000000000000000000000"
+      },
+      {
+       "uuid": "fea05c6a-0121-491c-b1fc-57806cdeac77",
+       "handle": 55,
+       "props": [
+        "read",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      },
+      {
+       "uuid": "fea05c6a-0122-491c-b1fc-57806cdeac77",
+       "handle": 58,
+       "props": [
+        "read",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      },
+      {
+       "uuid": "fea05c6a-0123-491c-b1fc-57806cdeac77",
+       "handle": 61,
+       "props": [
+        "read",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      }
+     ]
+    },
+    {
+     "uuid": "0000180a-0000-1000-8000-00805f9b34fb",
+     "desc": "Device Information",
+     "chars": [
+      {
+       "uuid": "00002a29-0000-1000-8000-00805f9b34fb",
+       "handle": 65,
+       "props": [
+        "read"
+       ],
+       "desc": "Manufacturer Name String",
+       "value": "456c656374726f2d566f696365"
+      },
+      {
+       "uuid": "00002a24-0000-1000-8000-00805f9b34fb",
+       "handle": 67,
+       "props": [
+        "read"
+       ],
+       "desc": "Model Number String",
+       "value": "45564f4c5645203530"
+      },
+      {
+       "uuid": "00002a26-0000-1000-8000-00805f9b34fb",
+       "handle": 69,
+       "props": [
+        "read"
+       ],
+       "desc": "Firmware Revision String",
+       "value": "312e31"
+      }
+     ]
+    }
+   ]
+  },
+  "AA:BB:CC:00:00:03": {
+   "name": "EVOLVE-50 Control",
+   "services": [
+    {
+     "uuid": "00001800-0000-1000-8000-00805f9b34fb",
+     "desc": "Generic Access Profile",
+     "chars": [
+      {
+       "uuid": "00002a00-0000-1000-8000-00805f9b34fb",
+       "handle": 2,
+       "props": [
+        "read"
+       ],
+       "desc": "Device Name",
+       "value": "45564f4c56452d353020436f6e74726f6c"
+      },
+      {
+       "uuid": "00002a01-0000-1000-8000-00805f9b34fb",
+       "handle": 4,
+       "props": [
+        "read"
+       ],
+       "desc": "Appearance",
+       "value": "0000"
+      },
+      {
+       "uuid": "00002a04-0000-1000-8000-00805f9b34fb",
+       "handle": 6,
+       "props": [
+        "read"
+       ],
+       "desc": "Peripheral Preferred Connection Parameters",
+       "value": "08000c0000002c01"
+      }
+     ]
+    },
+    {
+     "uuid": "00001801-0000-1000-8000-00805f9b34fb",
+     "desc": "Generic Attribute Profile",
+     "chars": [
+      {
+       "uuid": "00002a05-0000-1000-8000-00805f9b34fb",
+       "handle": 9,
+       "props": [
+        "read",
+        "indicate"
+       ],
+       "desc": "Service Changed",
+       "value": "00000000"
+      }
+     ]
+    },
+    {
+     "uuid": "fea05c6a-0100-491c-b1fc-57806cdeac77",
+     "desc": "Unknown",
+     "chars": [
+      {
+       "uuid": "fea05c6a-0101-491c-b1fc-57806cdeac77",
+       "handle": 13,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "fa"
+      },
+      {
+       "uuid": "fea05c6a-0102-491c-b1fc-57806cdeac77",
+       "handle": 16,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "0800"
+      },
+      {
+       "uuid": "fea05c6a-0103-491c-b1fc-57806cdeac77",
+       "handle": 19,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "02"
+      },
+      {
+       "uuid": "fea05c6a-0104-491c-b1fc-57806cdeac77",
+       "handle": 22,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      },
+      {
+       "uuid": "fea05c6a-0105-491c-b1fc-57806cdeac77",
+       "handle": 25,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      },
+      {
+       "uuid": "fea05c6a-0106-491c-b1fc-57806cdeac77",
+       "handle": 28,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      },
+      {
+       "uuid": "fea05c6a-0107-491c-b1fc-57806cdeac77",
+       "handle": 31,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "0000"
+      },
+      {
+       "uuid": "fea05c6a-0108-491c-b1fc-57806cdeac77",
+       "handle": 34,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      },
+      {
+       "uuid": "fea05c6a-0109-491c-b1fc-57806cdeac77",
+       "handle": 37,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      },
+      {
+       "uuid": "fea05c6a-0110-491c-b1fc-57806cdeac77",
+       "handle": 40,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      },
+      {
+       "uuid": "fea05c6a-0111-491c-b1fc-57806cdeac77",
+       "handle": 43,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      },
+      {
+       "uuid": "fea05c6a-0112-491c-b1fc-57806cdeac77",
+       "handle": 46,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      },
+      {
+       "uuid": "fea05c6a-0203-491c-b1fc-57806cdeac77",
+       "handle": 49,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      },
+      {
+       "uuid": "fea05c6a-0114-491c-b1fc-57806cdeac77",
+       "handle": 52,
+       "props": [
+        "read",
+        "write",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "000000000000000000000000"
+      },
+      {
+       "uuid": "fea05c6a-0121-491c-b1fc-57806cdeac77",
+       "handle": 55,
+       "props": [
+        "read",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      },
+      {
+       "uuid": "fea05c6a-0122-491c-b1fc-57806cdeac77",
+       "handle": 58,
+       "props": [
+        "read",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      },
+      {
+       "uuid": "fea05c6a-0123-491c-b1fc-57806cdeac77",
+       "handle": 61,
+       "props": [
+        "read",
+        "notify"
+       ],
+       "desc": "Unknown",
+       "value": "00"
+      }
+     ]
+    },
+    {
+     "uuid": "0000180a-0000-1000-8000-00805f9b34fb",
+     "desc": "Device Information",
+     "chars": [
+      {
+       "uuid": "00002a29-0000-1000-8000-00805f9b34fb",
+       "handle": 65,
+       "props": [
+        "read"
+       ],
+       "desc": "Manufacturer Name String",
+       "value": "456c656374726f2d566f696365"
+      },
+      {
+       "uuid": "00002a24-0000-1000-8000-00805f9b34fb",
+       "handle": 67,
+       "props": [
+        "read"
+       ],
+       "desc": "Model Number String",
+       "value": "45564f4c5645203530"
+      },
+      {
+       "uuid": "00002a26-0000-1000-8000-00805f9b34fb",
+       "handle": 69,
+       "props": [
+        "read"
+       ],
+       "desc": "Firmware Revision String",
+       "value": "312e31"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

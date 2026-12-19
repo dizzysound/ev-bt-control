@@ -30,7 +30,13 @@ export class ApiClient {
 			throw new Error(`HTTP ${r.status}`)
 		}
 		const text = await r.text()
-		return text ? JSON.parse(text) : {}
+		if (!text) return {}
+		try {
+			return JSON.parse(text)
+		} catch {
+			// never put the response text in the error: it can come from a proxy or a remote host
+			throw new Error('invalid JSON response')
+		}
 	}
 
 	getState() {
@@ -63,6 +69,7 @@ export class ApiClient {
 			})
 			ws.on('error', () => this.log('debug', 'socket error'))
 			ws.on('close', () => {
+				this.sockets.delete(ws)
 				onStatus(false)
 				if (this.closed) return
 				this.timer = setTimeout(connect, delay)

@@ -1,0 +1,439 @@
+{
+ "evolve50": [
+  {
+   "key": "mode",
+   "name": "Mode",
+   "kind": "enum",
+   "default": "LIVE",
+   "options": [
+    "MUSIC",
+    "LIVE",
+    "SPEECH",
+    "CLUB"
+   ],
+   "writable": true,
+   "uuid": "fea05c6a-0103-491c-b1fc-57806cdeac77",
+   "source": "protocol"
+  },
+  {
+   "key": "level",
+   "name": "Master level",
+   "kind": "number",
+   "default": 0,
+   "unit": "dB",
+   "min": -81.0,
+   "max": 10.0,
+   "step": 1.0,
+   "writable": true,
+   "uuid": "fea05c6a-0101-491c-b1fc-57806cdeac77",
+   "source": "protocol"
+  },
+  {
+   "key": "mute",
+   "name": "Mute",
+   "kind": "bool",
+   "default": false,
+   "writable": true,
+   "virtual_of": "level",
+   "source": "inferred: wire -81 on the level characteristic"
+  },
+  {
+   "key": "sub_level",
+   "name": "Sub level",
+   "kind": "number",
+   "default": 0,
+   "unit": "dB",
+   "min": -81.0,
+   "max": 10.0,
+   "step": 1.0,
+   "writable": true,
+   "uuid": "fea05c6a-0104-491c-b1fc-57806cdeac77",
+   "source": "protocol"
+  },
+  {
+   "key": "sub_mute",
+   "name": "Sub mute",
+   "kind": "bool",
+   "default": false,
+   "writable": true,
+   "virtual_of": "sub_level",
+   "source": "inferred: wire -81 on the level characteristic"
+  },
+  {
+   "key": "treble",
+   "name": "Treble (6 kHz shelf)",
+   "kind": "number",
+   "default": 0,
+   "unit": "dB",
+   "min": -12.0,
+   "max": 6.0,
+   "step": 1.0,
+   "writable": true,
+   "uuid": "fea05c6a-0105-491c-b1fc-57806cdeac77",
+   "source": "protocol"
+  },
+  {
+   "key": "mid",
+   "name": "Mid gain",
+   "kind": "number",
+   "default": 0,
+   "unit": "dB",
+   "min": -12.0,
+   "max": 6.0,
+   "step": 1.0,
+   "writable": true,
+   "uuid": "fea05c6a-0106-491c-b1fc-57806cdeac77",
+   "source": "protocol"
+  },
+  {
+   "key": "mid_freq",
+   "name": "Mid frequency",
+   "kind": "number",
+   "default": 1000,
+   "unit": "Hz",
+   "min": 70.0,
+   "max": 12000.0,
+   "step": 1.0,
+   "writable": true,
+   "uuid": "fea05c6a-0107-491c-b1fc-57806cdeac77",
+   "source": "protocol"
+  },
+  {
+   "key": "bass",
+   "name": "Bass",
+   "kind": "number",
+   "default": 0,
+   "unit": "dB",
+   "min": -12.0,
+   "max": 6.0,
+   "step": 1.0,
+   "writable": true,
+   "uuid": "fea05c6a-0108-491c-b1fc-57806cdeac77",
+   "source": "protocol"
+  },
+  {
+   "key": "phantom1",
+   "name": "Phantom 1 (+15 V)",
+   "kind": "bool",
+   "default": false,
+   "writable": true,
+   "uuid": "fea05c6a-0109-491c-b1fc-57806cdeac77",
+   "source": "protocol"
+  },
+  {
+   "key": "phantom2",
+   "name": "Phantom 2 (+15 V)",
+   "kind": "bool",
+   "default": false,
+   "writable": true,
+   "uuid": "fea05c6a-0110-491c-b1fc-57806cdeac77",
+   "source": "protocol"
+  },
+  {
+   "key": "mix_out",
+   "name": "Mix out",
+   "kind": "enum",
+   "default": "LR",
+   "options": [
+    "LR",
+    "R"
+   ],
+   "writable": true,
+   "uuid": "fea05c6a-0111-491c-b1fc-57806cdeac77",
+   "source": "protocol"
+  },
+  {
+   "key": "delay",
+   "name": "Output delay (0 = off)",
+   "kind": "number",
+   "default": 0.0,
+   "unit": "m",
+   "min": 0.0,
+   "max": 100.0,
+   "step": 0.1,
+   "writable": true,
+   "uuid": "fea05c6a-0102-491c-b1fc-57806cdeac77",
+   "source": "protocol"
+  },
+  {
+   "key": "led",
+   "name": "LED",
+   "kind": "enum",
+   "default": "NORMAL",
+   "options": [
+    "NORMAL",
+    "OFF",
+    "ON",
+    "ON_WHITE",
+    "ON_BLUE",
+    "FLASH_WHITE",
+    "FLASH_BLUE"
+   ],
+   "writable": true,
+   "uuid": "fea05c6a-0112-491c-b1fc-57806cdeac77",
+   "source": "protocol"
+  },
+  {
+   "key": "preset",
+   "name": "Recall user preset",
+   "kind": "number",
+   "default": 1,
+   "min": 1.0,
+   "max": 5.0,
+   "step": 1.0,
+   "writable": true,
+   "uuid": "fea05c6a-0203-491c-b1fc-57806cdeac77",
+   "source": "protocol"
+  },
+  {
+   "key": "preset_title",
+   "name": "Preset title",
+   "kind": "text",
+   "writable": true,
+   "uuid": "fea05c6a-0114-491c-b1fc-57806cdeac77",
+   "source": "protocol",
+   "maxlen": 12,
+   "default": ""
+  },
+  {
+   "key": "signal",
+   "name": "Signal present",
+   "kind": "bool",
+   "default": false,
+   "writable": false,
+   "uuid": "fea05c6a-0121-491c-b1fc-57806cdeac77",
+   "source": "protocol"
+  },
+  {
+   "key": "limiter",
+   "name": "Limiter",
+   "kind": "enum",
+   "default": "IDLE",
+   "options": [
+    "IDLE",
+    "ACTIVE",
+    "CLIP"
+   ],
+   "writable": false,
+   "uuid": "fea05c6a-0122-491c-b1fc-57806cdeac77",
+   "source": "protocol"
+  },
+  {
+   "key": "overheat",
+   "name": "Overheat",
+   "kind": "bool",
+   "default": false,
+   "writable": false,
+   "uuid": "fea05c6a-0000-491c-b1fc-57806cdeac77",
+   "source": "protocol"
+  }
+ ],
+ "elx200-18sp": [
+  {
+   "key": "mode",
+   "name": "Mode",
+   "kind": "enum",
+   "default": "MUSIC",
+   "options": [
+    "MUSIC",
+    "LIVE",
+    "CLUB"
+   ],
+   "writable": true,
+   "uuid": "fea05c6a-0118-491c-b1fc-57806cdeac77",
+   "source": "protocol"
+  },
+  {
+   "key": "low_pass",
+   "name": "Low pass / crossover",
+   "kind": "enum",
+   "default": "LP_100HZ",
+   "options": [
+    "LP_80HZ",
+    "LP_100HZ",
+    "LP_120HZ",
+    "LP_150HZ",
+    "LP_ELX_200_10P",
+    "LP_ELX_200_12P",
+    "LP_ELX_200_15P",
+    "LP_ZXA",
+    "LP_EKX_12P",
+    "LP_EKX_15P",
+    "LP_ELX_112P",
+    "LP_ELX_115P",
+    "LP_ZLX_12P",
+    "LP_ZLX_15P"
+   ],
+   "writable": true,
+   "uuid": "fea05c6a-0120-491c-b1fc-57806cdeac77",
+   "source": "protocol"
+  },
+  {
+   "key": "level",
+   "name": "Master level",
+   "kind": "number",
+   "default": 0,
+   "unit": "dB",
+   "min": -81.0,
+   "max": 10.0,
+   "step": 1.0,
+   "writable": true,
+   "uuid": "fea05c6a-0101-491c-b1fc-57806cdeac77",
+   "source": "protocol"
+  },
+  {
+   "key": "mute",
+   "name": "Mute",
+   "kind": "bool",
+   "default": false,
+   "writable": true,
+   "virtual_of": "level",
+   "source": "inferred: wire -81 on the level characteristic"
+  },
+  {
+   "key": "signal",
+   "name": "Signal present",
+   "kind": "bool",
+   "default": false,
+   "writable": false,
+   "uuid": "fea05c6a-0121-491c-b1fc-57806cdeac77",
+   "source": "protocol"
+  },
+  {
+   "key": "limiter",
+   "name": "Limiter",
+   "kind": "enum",
+   "default": "IDLE",
+   "options": [
+    "IDLE",
+    "ACTIVE",
+    "CLIP"
+   ],
+   "writable": false,
+   "uuid": "fea05c6a-0122-491c-b1fc-57806cdeac77",
+   "source": "protocol"
+  }
+ ],
+ "validate": [
+  [
+   "evolve50",
+   "level",
+   0,
+   0
+  ],
+  [
+   "evolve50",
+   "level",
+   -10.4,
+   -10
+  ],
+  [
+   "evolve50",
+   "level",
+   99,
+   null
+  ],
+  [
+   "evolve50",
+   "level",
+   "x",
+   null
+  ],
+  [
+   "evolve50",
+   "level",
+   true,
+   null
+  ],
+  [
+   "evolve50",
+   "delay",
+   1.234,
+   1.2
+  ],
+  [
+   "evolve50",
+   "delay",
+   0.05,
+   0.0
+  ],
+  [
+   "evolve50",
+   "mid_freq",
+   1234,
+   1234
+  ],
+  [
+   "evolve50",
+   "mode",
+   "LIVE",
+   "LIVE"
+  ],
+  [
+   "evolve50",
+   "mode",
+   "NOPE",
+   null
+  ],
+  [
+   "evolve50",
+   "phantom1",
+   true,
+   true
+  ],
+  [
+   "evolve50",
+   "phantom1",
+   1,
+   null
+  ],
+  [
+   "evolve50",
+   "preset",
+   3,
+   3
+  ],
+  [
+   "evolve50",
+   "preset_title",
+   "abc",
+   "abc"
+  ],
+  [
+   "evolve50",
+   "preset_title",
+   "",
+   null
+  ],
+  [
+   "evolve50",
+   "preset_title",
+   "xxxxxxxxxxxxx",
+   null
+  ],
+  [
+   "evolve50",
+   "signal",
+   true,
+   null
+  ],
+  [
+   "evolve50",
+   "treble",
+   -3.5,
+   -4
+  ],
+  [
+   "evolve50",
+   "bass",
+   12,
+   null
+  ],
+  [
+   "elx200-18sp",
+   "low_pass",
+   "LP_100HZ",
+   "LP_100HZ"
+  ]
+ ]
+}
