@@ -6,3 +6,6 @@ pub mod transport;
 pub mod service;
 #[cfg(feature = "ble")]
 pub mod ble;
+pub mod api;
+pub mod cli;
+pub mod svc;
