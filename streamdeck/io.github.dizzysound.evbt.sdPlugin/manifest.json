@@ -29,7 +29,7 @@
     {
       "UUID": "io.github.dizzysound.evbt.scene",
       "Name": "Recall snapshot",
-      "Icon": "imgs/scene",
+      "Icon": "imgs/scene-list",
       "Controllers": [
         "Keypad"
       ],
@@ -37,14 +37,15 @@
       "States": [
         {
           "Image": "imgs/scene",
-          "TitleAlignment": "bottom"
+          "TitleAlignment": "bottom",
+          "Title": "Snapshot"
         }
       ]
     },
     {
       "UUID": "io.github.dizzysound.evbt.step",
       "Name": "Step level",
-      "Icon": "imgs/step",
+      "Icon": "imgs/step-list",
       "Controllers": [
         "Keypad"
       ],
@@ -52,14 +53,15 @@
       "States": [
         {
           "Image": "imgs/step",
-          "TitleAlignment": "bottom"
+          "TitleAlignment": "bottom",
+          "Title": "Level"
         }
       ]
     },
     {
       "UUID": "io.github.dizzysound.evbt.toggle",
       "Name": "Toggle (mute etc.)",
-      "Icon": "imgs/toggle",
+      "Icon": "imgs/toggle-list",
       "Controllers": [
         "Keypad"
       ],
@@ -67,14 +69,15 @@
       "States": [
         {
           "Image": "imgs/toggle",
-          "TitleAlignment": "bottom"
+          "TitleAlignment": "bottom",
+          "Title": "Mute"
         }
       ]
     },
     {
       "UUID": "io.github.dizzysound.evbt.preset",
       "Name": "Set value (preset, mode, LED, title...)",
-      "Icon": "imgs/preset",
+      "Icon": "imgs/preset-list",
       "Controllers": [
         "Keypad"
       ],
@@ -82,82 +85,88 @@
       "States": [
         {
           "Image": "imgs/preset",
-          "TitleAlignment": "bottom"
+          "TitleAlignment": "bottom",
+          "Title": "Set"
         }
       ]
     },
     {
       "UUID": "io.github.dizzysound.evbt.cycle",
       "Name": "Cycle mode / LED / low pass",
-      "Icon": "imgs/preset",
+      "Icon": "imgs/cycle-list",
       "Controllers": [
         "Keypad"
       ],
       "PropertyInspectorPath": "ui/cycle.html",
       "States": [
         {
-          "Image": "imgs/preset",
-          "TitleAlignment": "bottom"
+          "Image": "imgs/cycle",
+          "TitleAlignment": "bottom",
+          "Title": "Cycle"
         }
       ]
     },
     {
       "UUID": "io.github.dizzysound.evbt.reset",
       "Name": "Reset EQ / inputs",
-      "Icon": "imgs/step",
+      "Icon": "imgs/reset-list",
       "Controllers": [
         "Keypad"
       ],
       "PropertyInspectorPath": "ui/reset.html",
       "States": [
         {
-          "Image": "imgs/step",
-          "TitleAlignment": "bottom"
+          "Image": "imgs/reset",
+          "TitleAlignment": "bottom",
+          "Title": "Reset"
         }
       ]
     },
     {
       "UUID": "io.github.dizzysound.evbt.connection",
       "Name": "Connect / reconnect",
-      "Icon": "imgs/toggle",
+      "Icon": "imgs/connection-list",
       "Controllers": [
         "Keypad"
       ],
       "PropertyInspectorPath": "ui/connection.html",
       "States": [
         {
-          "Image": "imgs/toggle",
-          "TitleAlignment": "bottom"
+          "Image": "imgs/connection",
+          "TitleAlignment": "bottom",
+          "Title": "Connect"
         }
       ]
     },
     {
       "UUID": "io.github.dizzysound.evbt.lock",
       "Name": "Lock app (System Protection)",
-      "Icon": "imgs/toggle",
+      "Icon": "imgs/lock-list",
       "Controllers": [
         "Keypad"
       ],
       "PropertyInspectorPath": "ui/lock.html",
       "States": [
         {
-          "Image": "imgs/toggle",
-          "TitleAlignment": "bottom"
+          "Image": "imgs/lock",
+          "TitleAlignment": "bottom",
+          "Title": "Lock"
         }
       ]
     },
     {
       "UUID": "io.github.dizzysound.evbt.group",
       "Name": "Group action (level, mute, mode)",
-      "Icon": "imgs/step",
+      "Icon": "imgs/group-list",
       "Controllers": [
         "Keypad"
       ],
       "PropertyInspectorPath": "ui/group.html",
       "States": [
         {
-          "Image": "imgs/step",
-          "TitleAlignment": "bottom"
+          "Image": "imgs/group",
+          "TitleAlignment": "bottom",
+          "Title": "Group"
         }
       ]
     }
