@@ -11,6 +11,9 @@ def sane(model: str, key: str, value) -> bool:
     spec = next((s for s in SPECS[model] if s.key == key), None)
     if spec is None:
         return False
+    if value is None:   # unset on the speaker (e.g. mid_freq raw 0000): a valid state, not a fault
+        wire = WIRES.get(model, {}).get(key)
+        return bool(wire and wire.unset_below_lo)
     if spec.kind == "number":
         return isinstance(value, (int, float)) and spec.min <= value <= spec.max
     if spec.kind == "enum":

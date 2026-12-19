@@ -1,0 +1,383 @@
+[
+ {
+  "id": "00:A0:50:06:16:1B",
+  "name": "EVOLVE-50 Control",
+  "model": "evolve50",
+  "rssi": -44,
+  "values": {
+   "level": {
+    "value": -6,
+    "sane": true
+   },
+   "delay": {
+    "value": 0.8,
+    "sane": true
+   },
+   "mode": {
+    "value": "SPEECH",
+    "sane": true
+   },
+   "sub_level": {
+    "value": 0,
+    "sane": true
+   },
+   "treble": {
+    "value": 0,
+    "sane": true
+   },
+   "mid": {
+    "value": 0,
+    "sane": true
+   },
+   "mid_freq": {
+    "value": 70,
+    "sane": true
+   },
+   "bass": {
+    "value": 0,
+    "sane": true
+   },
+   "phantom1": {
+    "value": false,
+    "sane": true
+   },
+   "phantom2": {
+    "value": false,
+    "sane": true
+   },
+   "mix_out": {
+    "value": "R",
+    "sane": true
+   },
+   "led": {
+    "value": "NORMAL",
+    "sane": true
+   },
+   "preset": {
+    "value": 1,
+    "sane": true
+   },
+   "preset_title": {
+    "value": "",
+    "sane": true
+   },
+   "signal": {
+    "value": false,
+    "sane": true
+   },
+   "limiter": {
+    "value": "IDLE",
+    "sane": true
+   }
+  },
+  "problems": [],
+  "info": {
+   "manufacturer": "Electro-Voice",
+   "model_number": "EVOLVE 50",
+   "firmware_version": "1.1"
+  },
+  "raw": [
+   {
+    "key": "level",
+    "uuid": "fea05c6a-0101-491c-b1fc-57806cdeac77",
+    "hex": "fa"
+   },
+   {
+    "key": "delay",
+    "uuid": "fea05c6a-0102-491c-b1fc-57806cdeac77",
+    "hex": "0800"
+   },
+   {
+    "key": "mode",
+    "uuid": "fea05c6a-0103-491c-b1fc-57806cdeac77",
+    "hex": "02"
+   },
+   {
+    "key": "sub_level",
+    "uuid": "fea05c6a-0104-491c-b1fc-57806cdeac77",
+    "hex": "00"
+   },
+   {
+    "key": "treble",
+    "uuid": "fea05c6a-0105-491c-b1fc-57806cdeac77",
+    "hex": "00"
+   },
+   {
+    "key": "mid",
+    "uuid": "fea05c6a-0106-491c-b1fc-57806cdeac77",
+    "hex": "00"
+   },
+   {
+    "key": "mid_freq",
+    "uuid": "fea05c6a-0107-491c-b1fc-57806cdeac77",
+    "hex": "0000"
+   },
+   {
+    "key": "bass",
+    "uuid": "fea05c6a-0108-491c-b1fc-57806cdeac77",
+    "hex": "00"
+   },
+   {
+    "key": "phantom1",
+    "uuid": "fea05c6a-0109-491c-b1fc-57806cdeac77",
+    "hex": "00"
+   },
+   {
+    "key": "phantom2",
+    "uuid": "fea05c6a-0110-491c-b1fc-57806cdeac77",
+    "hex": "00"
+   },
+   {
+    "key": "mix_out",
+    "uuid": "fea05c6a-0111-491c-b1fc-57806cdeac77",
+    "hex": "01"
+   },
+   {
+    "key": "led",
+    "uuid": "fea05c6a-0112-491c-b1fc-57806cdeac77",
+    "hex": "00"
+   },
+   {
+    "key": "preset",
+    "uuid": "fea05c6a-0203-491c-b1fc-57806cdeac77",
+    "hex": "00"
+   },
+   {
+    "key": "preset_title",
+    "uuid": "fea05c6a-0114-491c-b1fc-57806cdeac77",
+    "hex": "000000000000000000000000"
+   },
+   {
+    "key": "signal",
+    "uuid": "fea05c6a-0121-491c-b1fc-57806cdeac77",
+    "hex": "00"
+   },
+   {
+    "key": "limiter",
+    "uuid": "fea05c6a-0122-491c-b1fc-57806cdeac77",
+    "hex": "00"
+   }
+  ]
+ },
+ {
+  "id": "00:A0:50:15:0D:22",
+  "name": "EVOLVE-50 Control",
+  "model": "evolve50",
+  "rssi": -68,
+  "values": {
+   "level": {
+    "value": -6,
+    "sane": true
+   },
+   "delay": {
+    "value": 0.8,
+    "sane": true
+   },
+   "mode": {
+    "value": "SPEECH",
+    "sane": true
+   },
+   "sub_level": {
+    "value": 0,
+    "sane": true
+   },
+   "treble": {
+    "value": 0,
+    "sane": true
+   },
+   "mid": {
+    "value": 0,
+    "sane": true
+   },
+   "mid_freq": {
+    "value": 70,
+    "sane": true
+   },
+   "bass": {
+    "value": 0,
+    "sane": true
+   },
+   "phantom1": {
+    "value": false,
+    "sane": true
+   },
+   "phantom2": {
+    "value": false,
+    "sane": true
+   },
+   "mix_out": {
+    "value": "LR",
+    "sane": true
+   },
+   "led": {
+    "value": "NORMAL",
+    "sane": true
+   },
+   "preset": {
+    "value": 1,
+    "sane": true
+   },
+   "preset_title": {
+    "value": "",
+    "sane": true
+   },
+   "signal": {
+    "value": false,
+    "sane": true
+   },
+   "limiter": {
+    "value": "IDLE",
+    "sane": true
+   }
+  },
+  "problems": [],
+  "info": {
+   "manufacturer": "Electro-Voice",
+   "model_number": "EVOLVE 50",
+   "firmware_version": "1.1"
+  },
+  "raw": [
+   {
+    "key": "level",
+    "uuid": "fea05c6a-0101-491c-b1fc-57806cdeac77",
+    "hex": "fa"
+   },
+   {
+    "key": "delay",
+    "uuid": "fea05c6a-0102-491c-b1fc-57806cdeac77",
+    "hex": "0800"
+   },
+   {
+    "key": "mode",
+    "uuid": "fea05c6a-0103-491c-b1fc-57806cdeac77",
+    "hex": "02"
+   },
+   {
+    "key": "sub_level",
+    "uuid": "fea05c6a-0104-491c-b1fc-57806cdeac77",
+    "hex": "00"
+   },
+   {
+    "key": "treble",
+    "uuid": "fea05c6a-0105-491c-b1fc-57806cdeac77",
+    "hex": "00"
+   },
+   {
+    "key": "mid",
+    "uuid": "fea05c6a-0106-491c-b1fc-57806cdeac77",
+    "hex": "00"
+   },
+   {
+    "key": "mid_freq",
+    "uuid": "fea05c6a-0107-491c-b1fc-57806cdeac77",
+    "hex": "0000"
+   },
+   {
+    "key": "bass",
+    "uuid": "fea05c6a-0108-491c-b1fc-57806cdeac77",
+    "hex": "00"
+   },
+   {
+    "key": "phantom1",
+    "uuid": "fea05c6a-0109-491c-b1fc-57806cdeac77",
+    "hex": "00"
+   },
+   {
+    "key": "phantom2",
+    "uuid": "fea05c6a-0110-491c-b1fc-57806cdeac77",
+    "hex": "00"
+   },
+   {
+    "key": "mix_out",
+    "uuid": "fea05c6a-0111-491c-b1fc-57806cdeac77",
+    "hex": "00"
+   },
+   {
+    "key": "led",
+    "uuid": "fea05c6a-0112-491c-b1fc-57806cdeac77",
+    "hex": "00"
+   },
+   {
+    "key": "preset",
+    "uuid": "fea05c6a-0203-491c-b1fc-57806cdeac77",
+    "hex": "00"
+   },
+   {
+    "key": "preset_title",
+    "uuid": "fea05c6a-0114-491c-b1fc-57806cdeac77",
+    "hex": "000000000000000000000000"
+   },
+   {
+    "key": "signal",
+    "uuid": "fea05c6a-0121-491c-b1fc-57806cdeac77",
+    "hex": "00"
+   },
+   {
+    "key": "limiter",
+    "uuid": "fea05c6a-0122-491c-b1fc-57806cdeac77",
+    "hex": "00"
+   }
+  ]
+ },
+ {
+  "id": "00:A0:50:11:20:14",
+  "name": "ELX200-18SP Control",
+  "model": "elx200-18sp",
+  "rssi": -60,
+  "values": {
+   "level": {
+    "value": -10,
+    "sane": true
+   },
+   "mode": {
+    "value": "MUSIC",
+    "sane": true
+   },
+   "low_pass": {
+    "value": "LP_80HZ",
+    "sane": true
+   },
+   "signal": {
+    "value": false,
+    "sane": true
+   },
+   "limiter": {
+    "value": "IDLE",
+    "sane": true
+   }
+  },
+  "problems": [],
+  "info": {
+   "manufacturer": "Electro-Voice",
+   "model_number": "ELX200",
+   "firmware_version": "1.1"
+  },
+  "raw": [
+   {
+    "key": "level",
+    "uuid": "fea05c6a-0101-491c-b1fc-57806cdeac77",
+    "hex": "f6"
+   },
+   {
+    "key": "mode",
+    "uuid": "fea05c6a-0118-491c-b1fc-57806cdeac77",
+    "hex": "00"
+   },
+   {
+    "key": "low_pass",
+    "uuid": "fea05c6a-0120-491c-b1fc-57806cdeac77",
+    "hex": "00"
+   },
+   {
+    "key": "signal",
+    "uuid": "fea05c6a-0121-491c-b1fc-57806cdeac77",
+    "hex": "00"
+   },
+   {
+    "key": "limiter",
+    "uuid": "fea05c6a-0122-491c-b1fc-57806cdeac77",
+    "hex": "00"
+   }
+  ]
+ }
+]
