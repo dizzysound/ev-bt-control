@@ -9,7 +9,7 @@
   "Icon": "imgs/plugin",
   "CodePath": "bin/plugin.js",
   "Nodejs": {
-    "Version": "20",
+    "Version": "24",
     "Debug": "disabled"
   },
   "OS": [
@@ -23,7 +23,7 @@
     }
   ],
   "Software": {
-    "MinimumVersion": "6.6"
+    "MinimumVersion": "7.1"
   },
   "Actions": [
     {
