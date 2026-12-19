@@ -84,7 +84,7 @@ jobs:
           mkdir -p ../out
           zip -rq "../out/evbt-${VERSION}.streamDeckPlugin" io.github.dizzysound.evbt.sdPlugin -x '*/src/*' '*.map' '*/.DS_Store'
           unzip -l "../out/evbt-${VERSION}.streamDeckPlugin" | grep -q 'bin/plugin.js'
-      - name: Companion module package (import in Companion: Modules > Import module package)
+      - name: Companion module package (import in Companion with Import module package)
         working-directory: companion
         run: |
           npm ci --ignore-scripts && npm run package
