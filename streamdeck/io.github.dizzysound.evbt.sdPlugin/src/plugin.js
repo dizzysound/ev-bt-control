@@ -40,7 +40,39 @@ async function call(s, method, path, body) {
   return r.json();
 }
 
+// Dropdown data for the property inspector (sdpi-select datasource). Read-only GETs.
+async function lists(ev, kind) {
+  const s = (await ev.action.getSettings()) || {};
+  const st = await call(s, "GET", "/api/state");
+  const sp = st.speakers || [];
+  if (kind === "speakers" || kind === "speakersAll") {
+    const items = sp.map((x) => ({value: x.id, label: `${x.display_name || x.name} - ${String(x.id).slice(-5)}`}));
+    return kind === "speakersAll" ? [{value: "", label: "All speakers"}, ...items] : items;
+  }
+  if (kind === "scenes") return (st.scenes || []).map((n) => ({value: n, label: n}));
+  if (kind === "groups") return Object.entries(st.groups || {}).map(([n, g]) => ({value: n, label: g.label || n}));
+  if (kind === "keys") {
+    const specs = await call(s, "GET", "/api/specs");
+    const cur = sp.find((x) => x.id === s.speaker);
+    const models = cur ? [cur.model] : [...new Set(sp.map((x) => x.model))];
+    const seen = new Map();
+    for (const m of models) for (const k of specs[m] || []) if (k.writable !== false && !seen.has(k.key)) seen.set(k.key, `${k.name} (${k.key})`);
+    return [...seen].map(([value, label]) => ({value, label}));
+  }
+  return [];
+}
+const KINDS = {getSpeakers: "speakers", getSpeakersAll: "speakersAll", getScenes: "scenes", getGroups: "groups", getKeys: "keys"};
+
 class Base extends SingletonAction {
+  async onSendToPlugin(ev) {
+    const event = ev.payload && ev.payload.event;
+    if (!KINDS[event]) return;
+    try { await streamDeck.ui.sendToPropertyInspector({event, items: await lists(ev, KINDS[event])}); }
+    catch (e) {
+      streamDeck.logger.error(String(e));
+      await streamDeck.ui.sendToPropertyInspector({event, items: [{value: "", label: "Cannot reach evbt: " + String(e).slice(0, 80)}]});
+    }
+  }
   async run(ev, fn) {
     try { await fn(ev.payload.settings || {}); await ev.action.showOk(); }
     catch (e) { streamDeck.logger.error(String(e)); await ev.action.showAlert(); }

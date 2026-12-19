@@ -3,6 +3,6 @@
 <body>
 <sdpi-item label="API URL"><sdpi-textfield setting="url" placeholder="http://127.0.0.1:8765"></sdpi-textfield></sdpi-item>
 <sdpi-item label="API token"><sdpi-password global setting="token" placeholder="leave empty on the PC that runs evbt (no typing needed)"></sdpi-password></sdpi-item>
-<sdpi-item label="Speaker id (empty = all)"><sdpi-textfield setting="speaker" placeholder=""></sdpi-textfield></sdpi-item>
+<sdpi-item label="Speaker (empty = all)"><sdpi-select setting="speaker" datasource="getSpeakersAll" loading="Loading speakers..." placeholder="Choose..."></sdpi-select></sdpi-item>
 <sdpi-item label="Action"><sdpi-select setting="op"><option value="reconnect">Reconnect</option><option value="connect">Connect</option><option value="disconnect">Disconnect</option></sdpi-select></sdpi-item>
 </body></html>
