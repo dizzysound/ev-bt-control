@@ -12,6 +12,9 @@ LOOPBACK = {"127.0.0.1", "localhost", "::1"}
 PUBLIC_PREFIXES = ("/static/",)
 PUBLIC_PATHS = {"/", "/api/auth-required"}
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+# Pairing: served only to a process on this computer (see local_request); no token needed there.
+LOCAL_ONLY_PATHS = {"/pair", "/api/pair-token"}
+FORWARD_HEADERS = (b"forwarded", b"x-forwarded-for", b"x-forwarded-host", b"x-real-ip")
 
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
        "connect-src 'self' ws: wss:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
@@ -81,6 +84,20 @@ def is_ip_literal(h: str) -> bool:
         return False
 
 
+def local_request(scope, headers: dict[bytes, bytes]) -> bool:
+    """True only for a request that came from this computer itself.
+
+    The TCP peer must be loopback and the Host header must name loopback (a LAN or tailnet name fails, which also
+    stops DNS rebinding). A proxy that adds forwarding headers (tailscale serve, a reverse proxy) is not local.
+    """
+    client = scope.get("client")
+    if not client or client[0] not in LOOPBACK:
+        return False
+    if any(h in headers for h in FORWARD_HEADERS):
+        return False
+    return host_name(headers.get(b"host", b"").decode("latin-1")) in LOOPBACK
+
+
 class RateLimiter:
     """Token bucket for state-changing requests (one bucket for the whole server)."""
     def __init__(self, per_second: float = 20.0, burst: int = 40):
@@ -140,6 +157,10 @@ class Security:
         if origin and not self.origin_allowed(origin, host):
             return await deny(403, "origin not allowed")
         public = path in PUBLIC_PATHS or path.startswith(PUBLIC_PREFIXES)
+        if path in LOCAL_ONLY_PATHS:
+            if ws or not local_request(scope, headers):
+                return await deny(404, "not found")     # 404, not 401: do not reveal that the page exists
+            public = True
         # WebSocket authenticates with its first message (a URL token would reach access logs).
         if self.token and not public and not ws and not token_ok(self.token, bearer(headers)):
             return await deny(401, "missing or wrong API token", [(b"www-authenticate", b"Bearer")])
