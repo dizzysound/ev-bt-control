@@ -192,13 +192,14 @@ def main(argv: list[str]) -> int:
     i.add_argument("--transport", choices=["sim", "ble"], default="ble")
     i.add_argument("--allow-writes", action="store_true", help="BLE only; each change still needs confirm")
     i.add_argument("--port", type=int, default=8765)
+    i.add_argument("--host", default=None, help="bind address, for example 0.0.0.0 so an iPad can connect (default 127.0.0.1)")
     sub.add_parser("uninstall", help="remove the login entry")
     s = sub.add_parser("status", help="show whether it is installed and running")
     s.add_argument("--port", type=int, default=8765)
     a = p.parse_args(argv)
     try:
         if a.action == "install":
-            extra = ["--transport", a.transport, "--port", str(a.port)] + (["--allow-writes"] if a.allow_writes else [])
+            extra = ["--transport", a.transport, "--port", str(a.port)] + (["--host", a.host] if a.host else []) + (["--allow-writes"] if a.allow_writes else [])
             print(install(extra))
         elif a.action == "uninstall":
             print(uninstall())

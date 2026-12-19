@@ -61,6 +61,20 @@ def test_install_uninstall_roundtrip(fake_env, capsys):
     assert "Not installed" in svc.uninstall()
 
 
+def test_install_writes_host_and_port(fake_env):
+    tmp, _ = fake_env
+    assert svc.main(["install", "--transport", "sim", "--host", "0.0.0.0", "--port", "9100"]) == 0
+    text = (tmp / "unit" / "evbt.file").read_text(encoding="utf-16" if sys.platform == "win32" else "utf-8")
+    assert "--host" in text and "0.0.0.0" in text and "9100" in text
+
+
+def test_install_without_host_adds_no_host_flag(fake_env):
+    tmp, _ = fake_env
+    assert svc.main(["install", "--transport", "sim"]) == 0
+    text = (tmp / "unit" / "evbt.file").read_text(encoding="utf-16" if sys.platform == "win32" else "utf-8")
+    assert "--host" not in text
+
+
 def test_status_when_nothing_runs(fake_env):
     out = svc.status(port=1)
     assert "Installed at login: no" in out and "not reachable" in out

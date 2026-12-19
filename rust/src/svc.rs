@@ -242,6 +242,9 @@ enum Action {
         allow_writes: bool,
         #[arg(long, default_value_t = 8765)]
         port: u16,
+        /// bind address, for example 0.0.0.0 so an iPad can connect (default 127.0.0.1)
+        #[arg(long)]
+        host: Option<String>,
     },
     /// remove the login entry
     Uninstall,
@@ -264,10 +267,13 @@ pub fn main(argv: Vec<String>, env: &Env) -> i32 {
         }
     };
     let r = match a.action {
-        Action::Install { transport, allow_writes, port } => {
+        Action::Install { transport, allow_writes, port, host } => {
             let mut extra = vec!["--transport".to_string(),
                                  match transport { Kind::Sim => "sim", Kind::Ble => "ble" }.to_string(),
                                  "--port".to_string(), port.to_string()];
+            if let Some(h) = host {
+                extra.extend(["--host".to_string(), h]);
+            }
             if allow_writes {
                 extra.push("--allow-writes".into());
             }
