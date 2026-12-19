@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset="utf-8">
 <script src="vendor/sdpi-components.js"></script></head>
 <body>
-<p style="margin:6px 12px;opacity:.8">Each press runs the chosen action (connect, reconnect or disconnect) on the chosen speaker. Empty speaker = all speakers.</p>
+<p style="margin:6px 12px;opacity:.8">Each press runs the chosen action (connect, reconnect or disconnect) on the chosen speaker. With no speaker chosen, the key always connects all speakers, and the action setting is ignored.</p>
 <sdpi-item label="API URL"><sdpi-textfield setting="url" placeholder="http://127.0.0.1:8765"></sdpi-textfield></sdpi-item>
 <sdpi-item label="API token"><sdpi-password global setting="token" placeholder="leave empty on the PC that runs evbt (no typing needed)"></sdpi-password></sdpi-item>
 <sdpi-item label="Speaker (empty = all)"><sdpi-select setting="speaker" datasource="getSpeakersAll" loading="Loading speakers..." placeholder="Choose..."></sdpi-select></sdpi-item>

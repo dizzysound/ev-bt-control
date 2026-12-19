@@ -63,6 +63,20 @@ async function lists(ev, kind) {
 }
 const KINDS = {getSpeakers: "speakers", getSpeakersAll: "speakersAll", getScenes: "scenes", getGroups: "groups", getKeys: "keys", getStepKeys: "stepKeys", getToggleKeys: "toggleKeys", getCycleKeys: "cycleKeys"};
 
+// "true"/"false" become booleans only when the chosen setting is on/off; text settings keep the literal word.
+async function typedValue(s, v) {
+  if (v === "true" || v === "false") {
+    let isBool = false;
+    try {
+      const specs = await call(s, "GET", "/api/specs");
+      const kinds = Object.values(specs).flatMap((l) => (l || []).filter((k) => k.key === s.key).map((k) => k.kind));
+      isBool = kinds.includes("bool") && !kinds.includes("text");
+    } catch { /* specs unavailable: send the text */ }
+    return isBool ? v === "true" : v;
+  }
+  return v === undefined || v === "" || isNaN(Number(v)) ? v : Number(v);
+}
+
 class Base extends SingletonAction {
   async onSendToPlugin(ev) {
     const event = ev.payload && ev.payload.event;
@@ -97,9 +111,8 @@ class Toggle extends Base {
 }
 class Preset extends Base {
   onKeyDown(ev) {
-    const val = (v) => (v === "true" ? true : v === "false" ? false : isNaN(Number(v)) ? v : Number(v));
-    return this.run(ev, (s) => call(s, "PATCH", `/api/speakers/${encodeURIComponent(s.speaker)}/settings/${encodeURIComponent(s.key || "preset")}`,
-      {value: val(s.value), confirm: !!s.confirm}));
+    return this.run(ev, async (s) => call(s, "PATCH", `/api/speakers/${encodeURIComponent(s.speaker)}/settings/${encodeURIComponent(s.key || "preset")}`,
+      {value: await typedValue({...s, key: s.key || "preset"}, s.value), confirm: !!s.confirm}));
   }
 }
 
@@ -130,10 +143,9 @@ class Lock extends Base {
 // op: set | step | toggle | cycle. Sends to every member of a group.
 class Group extends Base {
   onKeyDown(ev) {
-    const val = (v) => (v === "true" ? true : v === "false" ? false : v === undefined || v === "" || isNaN(Number(v)) ? v : Number(v));
-    return this.run(ev, (s) => {
+    return this.run(ev, async (s) => {
       const op = s.op || "step", key = encodeURIComponent(s.key || "level"), g = `/api/groups/${encodeURIComponent(s.group)}/settings/${key}`;
-      if (op === "set") return call(s, "PATCH", g, {value: val(s.value), confirm: !!s.confirm});
+      if (op === "set") return call(s, "PATCH", g, {value: await typedValue({...s, key: s.key || "level"}, s.value), confirm: !!s.confirm});
       if (op === "step") return call(s, "POST", `${g}/step`, {delta: Number(s.delta || 1), confirm: !!s.confirm});
       return call(s, "POST", `${g}/${op}`, {confirm: !!s.confirm, delta: Number(s.delta || 1)});
     });
