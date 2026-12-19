@@ -428,6 +428,8 @@ def main(argv: list[str] | None = None):
     if migrate:
         a.data = default_data_path()
     a.data.parent.mkdir(parents=True, exist_ok=True)
+    if a.log_file:
+        a.log_file.parent.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s",
                         **({"filename": str(a.log_file), "encoding": "utf-8"} if a.log_file else {}))
     if a.check_imports:     # used by the packaged-app smoke test: the BLE backend must be bundled
@@ -472,7 +474,9 @@ def main(argv: list[str] | None = None):
         import threading, webbrowser
         first = bool(tok) and created
         threading.Timer(1.5, webbrowser.open, args=(page + "pair" if first else page,)).start()
-    uvicorn.run(app, host=a.host, port=a.port, log_level="info")
+    # With a log file, let uvicorn log through the root logger (into the file) instead of its own stderr handler,
+    # which does not exist in a windowed app.
+    uvicorn.run(app, host=a.host, port=a.port, log_level="info", log_config=None if a.log_file else uvicorn.config.LOGGING_CONFIG)
 
 
 if __name__ == "__main__":
