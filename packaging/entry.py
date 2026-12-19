@@ -7,6 +7,7 @@ So here: no arguments -> log to a file in the config folder; command-line use ->
 import os
 import sys
 import traceback
+from pathlib import Path
 
 
 def _attach_console():
@@ -46,8 +47,14 @@ def run():
         if sys.stderr is None:
             sys.stderr = open(os.devnull, "w")
         # Log to a file unless the user is at a console (or already chose a file): there is nowhere else to look.
-        if "--log-file" not in argv and not any(a.startswith("--log-file=") for a in argv) and \
-                (not argv or not sys.stdout.isatty()) and "--show-token" not in argv and "--check-imports" not in argv:
+        # Only server invocations get the option: service commands forward their arguments to a parser that rejects it.
+        for i, a in enumerate(argv):
+            if a == "--log-file" and i + 1 < len(argv):
+                log = Path(argv[i + 1])
+            elif a.startswith("--log-file="):
+                log = Path(a.split("=", 1)[1])
+        if log is None and (not argv or not sys.stdout.isatty()) and argv[:1] != ["service"] and \
+                "--show-token" not in argv and "--check-imports" not in argv:
             log = log_path()
             argv += ["--log-file", str(log)]
     try:
