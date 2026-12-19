@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 - first release (prebuilt apps)
 
 - `evbt service install --host ADDR`: write the bind address into the login entry (before this the entry bound to loopback only, so an iPad could not connect). `--port` was already accepted.
 - Windows app has no console window any more. It logs to `evbt.log` in the config folder, shows a message box if it cannot start, and still prints for `--show-token` and other options when started from a console.
@@ -11,7 +11,7 @@
 - The data file defaults to `evbt-data.json` in the config folder (was: the current folder). If the new file does not exist and `evbt-data.json` is in the current folder, it is copied there at start (the old file stays).
 - New options `--no-browser` and `--log-file`. A packaged app with no arguments opens the web page.
 
-## 0.2.0 - first public release
+## 0.2.0 - first public code (not tagged)
 - Local HTTP API, WebSocket, web page and Stream Deck plugin for EV Evolve 50 and ELX200-18SP speakers (simulated speakers by default).
 - API token, Host and Origin checks, security headers, request rate limit.
 - Server-side range and step limits; confirm required for phantom power and preset recall.

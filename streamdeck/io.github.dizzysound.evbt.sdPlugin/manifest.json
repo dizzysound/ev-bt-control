@@ -3,7 +3,7 @@
   "SDKVersion": 2,
   "UUID": "io.github.dizzysound.evbt",
   "Name": "EV Speaker Control",
-  "Version": "0.2.0.0",
+  "Version": "0.3.0.0",
   "Author": "ev-bt-control contributors",
   "Description": "Control EV speakers (levels, mute, mode, LED, presets, snapshots, groups, connections) via the local evbt API.",
   "Icon": "imgs/plugin",

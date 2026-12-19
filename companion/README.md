@@ -4,7 +4,7 @@ Controls Electro-Voice QuickSmart speakers (Evolve 50, ELX200-18SP) through the 
 (HTTP API and `/api/ws` event socket). Targets Companion 3.x and later, Node 22.
 
 ## Install (developer module)
-1. `cd companion && npm install && npm run package` builds `evbt-control-0.1.0.tgz`.
+1. `cd companion && npm install && npm run package` builds `evbt-control-0.3.0.tgz`.
 2. In Companion: Modules > Import module package, choose the `.tgz` (or unpack it into the developer modules folder).
 3. Add the connection "EV BT control".
 
