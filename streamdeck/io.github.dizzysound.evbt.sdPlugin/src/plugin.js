@@ -58,7 +58,12 @@ class Reset extends Base {
 }
 class Conn extends Base {
   onKeyDown(ev) {
-    return this.run(ev, (s) => call(s, "POST", s.speaker ? `/api/speakers/${encodeURIComponent(s.speaker)}/${s.op || "reconnect"}` : "/api/connect-all"));
+    return this.run(ev, async (s) => {
+      const r = await call(s, "POST", s.speaker ? `/api/speakers/${encodeURIComponent(s.speaker)}/${s.op || "reconnect"}` : "/api/connect-all");
+      // connect-all answers 200 even when a speaker times out: check each result
+      const failed = Object.values((r && r.connect_results) || {}).filter((x) => x.connection !== "connected").length;
+      if (failed) throw new Error(`${failed} speaker(s) did not connect`);
+    });
   }
 }
 class Lock extends Base {
