@@ -10,7 +10,7 @@
     "@elgato/streamdeck": "^1.0.0"
   },
   "devDependencies": {
-    "@rollup/plugin-commonjs": "^28.0.0",
+    "@rollup/plugin-commonjs": "^29.1.2",
     "@rollup/plugin-node-resolve": "^16.0.0",
     "rollup": "^4.0.0"
   }
