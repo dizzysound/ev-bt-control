@@ -52,7 +52,7 @@ Needs the Stream Deck app 7.1 or later. Download `evbt-<version>.streamDeckPlugi
 Download `evbt-companion-module-<version>.tgz`. In Companion open **Modules → Import module package** (Companion 3.5 or newer, or 4.x), pick the file, then add a connection of type "evbt-control" with host, port and the API token.
 
 ### Run at login
-`evbt service install` (or `uninstall`, `status`) works per user, with no admin or root: a Startup entry on Windows, a launchd LaunchAgent on macOS, a systemd `--user` unit on Linux. Options: `--transport sim|ble` (default `ble`), `--allow-writes`, `--host` (bind address, default `127.0.0.1`; use `0.0.0.0` so an iPad can connect; only `0.0.0.0`, `::`, `127.0.0.1` and `localhost` are accepted, because the pair shortcut and `service status` use 127.0.0.1), `--port`. The log is `evbt.log` in the config folder.
+`evbt service install` (or `uninstall`, `status`) works per user, with no admin or root: a Startup entry on Windows, a launchd LaunchAgent on macOS, a systemd `--user` unit on Linux. Options: `--transport sim|ble` (default `ble`), `--allow-writes`, `--host` (bind address, default `127.0.0.1`; use `0.0.0.0` so an iPad can connect; only `0.0.0.0` and `127.0.0.1` are accepted, because the pair shortcut and `service status` connect to IPv4 127.0.0.1, which other binds (a specific address, `::`, `localhost`) may not serve), `--port`. The log is `evbt.log` in the config folder.
 
 ## Run from source
 

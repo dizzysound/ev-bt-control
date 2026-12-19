@@ -145,4 +145,6 @@ fn status_when_nothing_runs() {
 fn install_rejects_specific_address_host() {
     let f = fake(Platform::Linux, "hr");
     assert_eq!(svc::main(s(&["install", "--transport", "sim", "--host", "192.168.1.5"]), &f.env), 2);
+    assert_eq!(svc::main(s(&["install", "--transport", "sim", "--host", "::"]), &f.env), 2);
+    assert_eq!(svc::main(s(&["install", "--transport", "sim", "--host", "localhost"]), &f.env), 2);
 }

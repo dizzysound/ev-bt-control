@@ -186,7 +186,7 @@ def status(port: int = 8765) -> str:
 
 
 # Binds that also serve 127.0.0.1 (the pair shortcut and status probe use it).
-HOSTS_OK = ("0.0.0.0", "::", "127.0.0.1", "localhost")
+HOSTS_OK = ("0.0.0.0", "127.0.0.1")
 
 
 def main(argv: list[str]) -> int:
