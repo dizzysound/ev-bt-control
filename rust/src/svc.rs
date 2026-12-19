@@ -272,6 +272,11 @@ pub fn main(argv: Vec<String>, env: &Env) -> i32 {
                                  match transport { Kind::Sim => "sim", Kind::Ble => "ble" }.to_string(),
                                  "--port".to_string(), port.to_string()];
             if let Some(h) = host {
+                // Only binds that also serve 127.0.0.1 (the pair shortcut and status probe use it).
+                if !["0.0.0.0", "::", "127.0.0.1", "localhost"].contains(&h.as_str()) {
+                    eprintln!("--host must be one of 0.0.0.0, ::, 127.0.0.1, localhost: the pairing shortcut and `service status` use 127.0.0.1, which a specific-address bind does not serve.");
+                    return 2;
+                }
                 extra.extend(["--host".to_string(), h]);
             }
             if allow_writes {

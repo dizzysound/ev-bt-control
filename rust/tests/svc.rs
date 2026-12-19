@@ -140,3 +140,9 @@ fn status_when_nothing_runs() {
     let out = svc::status(&f.env, 1);
     assert!(out.contains("Installed at login: no") && out.contains("not reachable"), "{out}");
 }
+
+#[test]
+fn install_rejects_specific_address_host() {
+    let f = fake(Platform::Linux, "hr");
+    assert_eq!(svc::main(s(&["install", "--transport", "sim", "--host", "192.168.1.5"]), &f.env), 2);
+}

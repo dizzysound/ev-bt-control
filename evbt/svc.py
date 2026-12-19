@@ -185,6 +185,10 @@ def status(port: int = 8765) -> str:
     return "\n".join(lines)
 
 
+# Binds that also serve 127.0.0.1 (the pair shortcut and status probe use it).
+HOSTS_OK = ("0.0.0.0", "::", "127.0.0.1", "localhost")
+
+
 def main(argv: list[str]) -> int:
     p = argparse.ArgumentParser(prog="evbt service", description="Run evbt at login (per user, no admin).")
     sub = p.add_subparsers(dest="action", required=True)
@@ -199,6 +203,9 @@ def main(argv: list[str]) -> int:
     a = p.parse_args(argv)
     try:
         if a.action == "install":
+            if a.host and a.host not in HOSTS_OK:
+                print(f"--host must be one of {', '.join(HOSTS_OK)}: the pairing shortcut and `service status` use 127.0.0.1, which a specific-address bind does not serve.", file=sys.stderr)
+                return 2
             extra = ["--transport", a.transport, "--port", str(a.port)] + (["--host", a.host] if a.host else []) + (["--allow-writes"] if a.allow_writes else [])
             print(install(extra))
         elif a.action == "uninstall":

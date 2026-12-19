@@ -85,3 +85,7 @@ def test_windows_script_is_utf16_with_bom(fake_env):
     tmp, _ = fake_env
     svc.install([])
     assert (tmp / "unit" / "evbt.file").read_bytes()[:2] == b"\xff\xfe"
+
+
+def test_install_rejects_specific_address_host(fake_env):
+    assert svc.main(["install", "--transport", "sim", "--host", "192.168.1.5"]) == 2
