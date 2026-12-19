@@ -6,8 +6,26 @@ const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.crea
 const TOKEN_KEY = 'evbt-token';
 let authRequired = false;
 const token = () => localStorage.getItem(TOKEN_KEY) || '';
-function askToken() {
-  const t = prompt('Paste the API token.\nGet it on the computer that runs evbt: open a terminal and run  evbt --show-token\n(or open the file named "token" in the evbt config folder: Windows %APPDATA%\\evbt, macOS ~/Library/Application Support/evbt, Linux ~/.config/evbt).');
+// A paired link looks like /#token=...: keep the token, then remove it from the address bar and history.
+(function takeTokenFromLink() {
+  const m = /^#token=(.+)$/.exec(location.hash);
+  if (!m) return;
+  try { localStorage.setItem(TOKEN_KEY, decodeURIComponent(m[1])); } catch { /* keep going: the prompt asks later */ }
+  history.replaceState(null, '', location.pathname + location.search);
+})();
+// On the computer that runs evbt, the server hands out the token without typing (loopback only).
+async function fetchLocalToken() {
+  if (!['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname)) return false;
+  try {
+    const r = await fetch('/api/pair-token', {cache: 'no-store'});
+    const t = r.ok ? (await r.json()).token : null;
+    if (t) localStorage.setItem(TOKEN_KEY, t);
+    return !!t;
+  } catch { return false; }
+}
+async function askToken() {
+  if (await fetchLocalToken()) return true;
+  const t = prompt('Paste the API token.\nEasier: on the computer that runs evbt open  http://127.0.0.1:8765/pair  and scan the QR code with this device.');
   if (t) localStorage.setItem(TOKEN_KEY, t.trim());
   return !!t;
 }
@@ -18,7 +36,7 @@ async function request(method, url, body) {
 }
 async function api(method, url, body) {
   let r = await request(method, url, body);
-  if (r.status === 401 && askToken()) r = await request(method, url, body);
+  if (r.status === 401 && await askToken()) r = await request(method, url, body);
   const j = await r.json().catch(() => ({}));
   if (!r.ok) {
     if (r.status === 401) localStorage.removeItem(TOKEN_KEY);
@@ -179,10 +197,10 @@ function connect() {
   const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/ws`);
   ws.onopen = () => { if (authRequired) ws.send(JSON.stringify({type: 'auth', token: token()})); $('#conn').textContent = 'live'; };
   let got = false;
-  ws.onclose = (ev) => {
+  ws.onclose = async (ev) => {
     $('#conn').textContent = 'reconnecting...';
     // only code 1008 is the server refusing the token; other closes are transport failures, keep the token
-    if (authRequired && !got && ev.code === 1008) { localStorage.removeItem(TOKEN_KEY); askToken(); }
+    if (authRequired && !got && ev.code === 1008) { localStorage.removeItem(TOKEN_KEY); await askToken(); }
     setTimeout(connect, 1500);
   };
   ws.onmessage = (m) => {
@@ -197,6 +215,6 @@ function connect() {
 }
 (async () => {
   authRequired = (await (await fetch('/api/auth-required')).json()).required;
-  if (authRequired && !token()) askToken();
+  if (authRequired && !token()) await askToken();
   specs = await api('GET', '/api/specs'); connect();
 })();
