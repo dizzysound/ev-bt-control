@@ -10,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 import asyncio, json, logging, os, shutil, sys
 from contextlib import asynccontextmanager
+from . import __version__
 from .security import Security, load_or_create_token, token_ok, bearer, token_path, config_dir, LOOPBACK
 from .service import Controller, Locked, Busy
 from .transport import SimTransport, BleakTransport, NotConnected
@@ -84,7 +85,7 @@ def create_app(ctrl: Controller, token: str | None = None, bind_host: str = "127
         await ctrl.refresh()
         yield
 
-    app = FastAPI(title="EV BT control", version="0.2.0", lifespan=lifespan,
+    app = FastAPI(title="EV BT control", version=__version__, lifespan=lifespan,
                   docs_url=None, redoc_url=None, openapi_url="/api/openapi.json",
                   description="Local control of EV QuickSmart speakers. Simulated unless started with a real transport.")
 

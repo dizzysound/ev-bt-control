@@ -5,7 +5,7 @@
   "manufacturer": "Electro-Voice",
   "shortname": "evbt",
   "description": "Control Electro-Voice QuickSmart speakers through the local EV BT control app",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "license": "MIT",
   "repository": "https://example.invalid/evbt-control",
   "bugs": "",

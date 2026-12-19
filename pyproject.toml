@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "evbt"
-version = "0.2.0"
+version = "0.3.0"
 description = "Local web API, web UI and Stream Deck plugin for EV QuickSmart speakers (unofficial)"
 readme = "README.md"
 license = {text = "MIT"}
