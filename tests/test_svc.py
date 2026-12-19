@@ -51,7 +51,8 @@ def test_install_uninstall_roundtrip(fake_env, capsys):
     f = tmp / "unit" / "evbt.file"
     text = f.read_text()
     assert "9000" in text and "--no-browser" in text
-    assert calls, "a service manager command should run on macOS and Linux" if sys.platform != "win32" else True
+    if sys.platform != "win32":
+        assert calls, "a service manager command should run on macOS and Linux"
     assert svc.main(["uninstall"]) == 0
     assert not f.exists()
     assert "Not installed" in svc.uninstall()
