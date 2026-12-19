@@ -8,15 +8,15 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-import asyncio, json, logging
+import asyncio, json, logging, os, shutil, sys
 from contextlib import asynccontextmanager
-from .security import Security, load_or_create_token, token_ok, bearer, token_path, LOOPBACK
+from .security import Security, load_or_create_token, token_ok, bearer, token_path, config_dir, LOOPBACK
 from .service import Controller, Locked, Busy
 from .transport import SimTransport, BleakTransport, NotConnected
 
 log = logging.getLogger("evbt")
 
-WEB = Path(__file__).resolve().parent.parent / "web"
+WEB = Path(__file__).resolve().parent / "web"
 
 
 class SetBody(BaseModel):
@@ -318,8 +318,13 @@ def create_app(ctrl: Controller, token: str | None = None, bind_host: str = "127
             try:
                 first = json.loads(await asyncio.wait_for(sock.receive_text(), 5))
                 ok = isinstance(first, dict) and first.get("type") == "auth" and token_ok(token, first.get("token"))
-            except (ValueError, asyncio.TimeoutError, WebSocketDisconnect, RuntimeError):
+            except (ValueError, WebSocketDisconnect, RuntimeError):
                 ok = False
+            except asyncio.TimeoutError:
+                # no token arrived in time: not a bad token, so the browser keeps its saved one
+                log.warning("websocket auth timed out")
+                await sock.close(code=4408)
+                return
             if not ok:
                 log.warning("websocket auth failed")
                 await sock.close(code=1008)
@@ -360,23 +365,70 @@ def create_app(ctrl: Controller, token: str | None = None, bind_host: str = "127
     return app
 
 
-def main():
+def default_data_path() -> Path:
+    """Per-user data file, so it does not depend on the folder evbt was started from."""
+    return config_dir() / "evbt-data.json"
+
+
+def _migrate_legacy_data(dest: Path) -> None:
+    """Older versions kept evbt-data.json in the current folder. Copy it to dest once.
+
+    The copy goes to a temp file first and is published with a hard link, which fails if dest
+    already exists, so two first launches can never overwrite each other. The old file stays."""
+    legacy = Path.cwd() / "evbt-data.json"
+    if dest.exists() or not legacy.is_file():
+        return
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_name(f"{dest.name}.{os.getpid()}.tmp")
+    try:
+        shutil.copy2(legacy, tmp)
+        try:
+            os.link(tmp, dest)
+        except FileExistsError:
+            return
+        except OSError:                      # no hard links on this file system: skip, never overwrite
+            print(f"Could not copy {legacy} to {dest}; copy it by hand if you want your saved data.",
+                  file=sys.stderr)
+            return
+        print(f"Copied your saved data from {legacy} to {dest}", file=sys.stderr)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def main(argv: list[str] | None = None):
     import uvicorn
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["service"]:
+        from . import svc
+        raise SystemExit(svc.main(argv[1:]))
     p = argparse.ArgumentParser(prog="evbt", description="Local API and web UI for EV QuickSmart speakers.")
     p.add_argument("--transport", choices=["sim", "ble"], default="sim")
     p.add_argument("--allow-writes", action="store_true", help="BLE only; each change still needs confirm")
     p.add_argument("--host", default="127.0.0.1", help="bind address (default 127.0.0.1)")
     p.add_argument("--port", type=int, default=8765)
-    p.add_argument("--data", "--scenes", dest="data", type=Path, default=Path("evbt-data.json"),
-                   help="JSON file for snapshots, labels, groups, app settings")
+    p.add_argument("--data", "--scenes", dest="data", type=Path, default=None,
+                   help="JSON file for snapshots, labels, groups, app settings (default: evbt-data.json in the evbt config folder)")
     p.add_argument("--no-auth", action="store_true", help="turn off the API token (only with --host 127.0.0.1)")
     p.add_argument("--show-token", action="store_true", help="print the API token and exit")
+    p.add_argument("--check-imports", action="store_true", help=argparse.SUPPRESS)
+    p.add_argument("--no-browser", action="store_true", help="do not open the web page at start")
+    p.add_argument("--log-file", type=Path, help="write the log to this file instead of the console")
     p.add_argument("--allowed-host", action="append", default=[], metavar="NAME",
                    help="extra Host header name to accept (repeatable)")
     p.add_argument("--allowed-origin", action="append", default=[], metavar="URL",
                    help="extra browser Origin to accept, e.g. http://deck.local:8765 (repeatable)")
-    a = p.parse_args()
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    a = p.parse_args(argv)
+    migrate = a.data is None
+    if migrate:
+        a.data = default_data_path()
+    a.data.parent.mkdir(parents=True, exist_ok=True)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+                        **({"filename": str(a.log_file), "encoding": "utf-8"} if a.log_file else {}))
+    if a.check_imports:     # used by the packaged-app smoke test: the BLE backend must be bundled
+        import bleak  # noqa: F401
+        from bleak import BleakClient, BleakScanner  # noqa: F401
+        print("imports ok")
+        return
     if a.show_token:
         tok, _ = load_or_create_token()
         print(tok)
@@ -391,10 +443,26 @@ def main():
     if not loopback:
         log.warning("listening on %s: anyone who can reach this port and has the token can control the speakers. "
                     "Use a trusted network only.", a.host)
+    if migrate:
+        _migrate_legacy_data(a.data)
     t = SimTransport() if a.transport == "sim" else BleakTransport(a.allow_writes)
     if a.transport == "ble" and not a.allow_writes:
         log.info("BLE writes are off (start with --allow-writes to enable them)")
     app = create_app(Controller(t, a.data), tok, a.host, a.allowed_host, a.allowed_origin)
+    page = f"http://{'[::1]' if a.host == '::1' else a.host}:{a.port}/"
+    if a.host in ("0.0.0.0", "::"):
+        page = f"http://127.0.0.1:{a.port}/"
+    banner = f"evbt is running. Web page: {page}"
+    if tok:
+        banner += f"\nAPI token (paste it into the web page when it asks): {token_path()}\n  show it with: evbt --show-token"
+    if not a.log_file:
+        print(banner, flush=True)
+    else:
+        log.info(banner.replace("\n", " | "))
+    # A double-clicked app has no terminal arguments: open the page for the user.
+    if not a.no_browser and (getattr(sys, "frozen", False) or not argv):
+        import threading, webbrowser
+        threading.Timer(1.5, webbrowser.open, args=(page,)).start()
     uvicorn.run(app, host=a.host, port=a.port, log_level="info")
 
 

@@ -1,0 +1,126 @@
+name: Release
+
+# Builds the downloadable apps. A tag like v0.3.0 also publishes a GitHub release.
+# "Run workflow" (workflow_dispatch) builds the same files as downloadable artifacts only.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+  pull_request:
+    paths: ["packaging/**", ".github/workflows/release.yml", "evbt/**"]
+
+permissions:
+  contents: read
+
+env:
+  VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'dev' }}
+
+jobs:
+  app:
+    name: App (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: windows-x64, os: windows-latest}
+          - {name: macos-arm64, os: macos-latest}
+          - {name: macos-x64, os: macos-15-intel}
+          - {name: linux-x64, os: ubuntu-22.04}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Install locked dependencies and the packaging tool
+        shell: bash
+        run: |
+          python -m pip install --require-hashes -r requirements.lock
+          python -m pip install --no-deps .
+          python -m pip install -r packaging/requirements-build.txt
+      - name: Build
+        shell: bash
+        working-directory: packaging
+        run: pyinstaller --noconfirm --distpath ../dist --workpath ../build evbt.spec
+      - name: Smoke test (simulated speakers, API with token)
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then EXE="dist/EV Speaker Control.app/Contents/MacOS/evbt"; \
+          elif [ "$RUNNER_OS" = Windows ]; then EXE="dist/evbt/evbt.exe"; else EXE="dist/evbt/evbt"; fi
+          python packaging/smoke.py "$EXE"
+      - name: Pack
+        shell: bash
+        run: |
+          mkdir out
+          N="evbt-${VERSION}-${{ matrix.name }}"
+          case "$RUNNER_OS" in
+            macOS) ditto -c -k --sequesterRsrc --keepParent "dist/EV Speaker Control.app" "out/$N.zip" ;;
+            # Copy, not move: right after the smoke test Windows can still hold a lock on
+            # dist/evbt, and mv then fails with "Permission denied".
+            Windows) cp -r dist/evbt "dist/$N"; (cd dist && 7z a -tzip "../out/$N.zip" "$N") ;;
+            Linux) mv dist/evbt "dist/$N"; tar -C dist -czf "out/$N.tar.gz" "$N" ;;
+          esac
+          # Fail here if nothing was packed (an empty out/ must not reach upload).
+          ls -l out/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-${{ matrix.name }}
+          path: out/*
+          if-no-files-found: error
+
+  plugins:
+    name: Stream Deck plugin and Companion module
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Stream Deck plugin (double-click .streamDeckPlugin)
+        working-directory: streamdeck
+        run: |
+          npm ci --ignore-scripts && npm run build
+          mkdir -p ../out
+          zip -rq "../out/evbt-${VERSION}.streamDeckPlugin" io.github.dizzysound.evbt.sdPlugin -x '*/src/*' '*.map' '*/.DS_Store'
+          unzip -l "../out/evbt-${VERSION}.streamDeckPlugin" | grep -q 'bin/plugin.js'
+      - name: Companion module package (import in Companion with Import module package)
+        working-directory: companion
+        run: |
+          npm ci --ignore-scripts && npm run package
+          cp evbt-control-*.tgz "../out/evbt-companion-module-${VERSION}.tgz"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plugins
+          path: out/*
+          if-no-files-found: error
+
+  publish:
+    name: Checksums and release
+    needs: [app, plugins]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: files
+          merge-multiple: true
+      - name: SHA-256 sums
+        working-directory: files
+        run: |
+          sha256sum ./* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-files
+          path: files/*
+      - name: Create the GitHub release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
