@@ -76,7 +76,11 @@ impl BleTransport {
         }
         tokio::time::timeout(Duration::from_secs(20), p.connect()).await
             .map_err(|_| TransportError::Other("connect timed out".into()))?.map_err(other)?;
-        p.discover_services().await.map_err(other)?;
+        if let Err(e) = p.discover_services().await {
+            // link is up but discovery failed: release it so the speaker is not left held
+            let _ = p.disconnect().await;
+            return Err(other(e));
+        }
         let svc: Vec<String> = p.services().iter().map(|s| s.uuid.to_string()).collect();
         let Some(model) = model_from_service_uuids(&svc).map(String::from).or_else(|| self.models.get(sid).cloned()) else {
             let _ = p.disconnect().await;
@@ -132,7 +136,8 @@ impl BleTransport {
         }
         // tear the link down even when no notification task was registered
         if let Some(p) = self.devices.get(sid) {
-            if p.is_connected().await.unwrap_or(false) {
+            // state unknown (query error): still try to tear down
+            if p.is_connected().await.map_err(other).unwrap_or(true) {
                 p.disconnect().await.map_err(other)?;
             }
         }

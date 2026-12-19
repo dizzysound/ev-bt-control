@@ -586,7 +586,7 @@ fn body_schema(m: &str, p: &str) -> Option<Value> {
     } else if p.ends_with("/reset") {
         obj(json!({"scope": {"type": "string", "maxLength": 16}, "confirm": confirm}), &[])
     } else if m == "patch" && p.contains("/settings/") {
-        obj(json!({"value": {}, "confirm": confirm}), &["value"])
+        obj(json!({"value": {}, "confirm": confirm}), &[])
     } else if p.ends_with("/order") {
         obj(json!({"to": {"type": "integer"}}), &["to"])
     } else if p.ends_with("/label") {
@@ -616,7 +616,10 @@ async fn openapi() -> R {
             .map(|n| json!({"name": n, "in": "path", "required": true, "schema": {"type": "string"}})).collect();
         let mut op = json!({"parameters": params, "responses": {"200": {"description": "OK"}}});
         if let Some(sch) = body_schema(m, p) {
-            op["requestBody"] = json!({"required": false, "content": {"application/json": {"schema": sch}}});
+            // routes that read the body with body_or_default (or skip it when empty) accept no body
+            let optional = p.ends_with("/toggle") || p.ends_with("/cycle") || p.ends_with("/recall") || p.ends_with("/reset")
+                || p.starts_with("/api/protection/") || (*m == "put" && p.starts_with("/api/scenes/{name}"));
+            op["requestBody"] = json!({"required": !optional, "content": {"application/json": {"schema": sch}}});
         }
         if *m == "get" && *p == "/api/auth-required" {
             op["security"] = json!([]);
