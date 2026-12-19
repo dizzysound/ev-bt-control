@@ -43,6 +43,7 @@ Main routes: `GET /api/state|specs|export|app-settings|wire-log`, `PATCH /api/sp
 Phantom power and preset recall always need `"confirm": true`. Step sizes are limited (10 % of a setting's range per call). See `docs/feature-matrix.md` for what is implemented and `SECURITY.md` for the threat model.
 
 ## Stream Deck plugin
+Needs the Stream Deck app 7.1 or later.
 ```bash
 cd streamdeck && npm ci && npm run build
 npx @elgato/cli link io.github.dizzysound.evbt.sdPlugin   # or copy the .sdPlugin folder into the Stream Deck plugins folder
