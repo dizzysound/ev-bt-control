@@ -1,0 +1,84 @@
+import streamDeck, { action, SingletonAction } from "@elgato/streamdeck";
+import { apiBase } from "./api-url.js";
+
+// Thin client of the local evbt HTTP API. Per-key settings come from the property inspector.
+async function call(s, method, path, body) {
+  const g = (await streamDeck.settings.getGlobalSettings()) || {};
+  const headers = {"Content-Type": "application/json"};
+  if (g.token) headers.Authorization = "Bearer " + g.token;
+  const r = await fetch(apiBase(s.url) + path, {
+    method, headers, redirect: "error",
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`);
+  return r.json();
+}
+
+class Base extends SingletonAction {
+  async run(ev, fn) {
+    try { await fn(ev.payload.settings || {}); await ev.action.showOk(); }
+    catch (e) { streamDeck.logger.error(String(e)); await ev.action.showAlert(); }
+  }
+}
+
+class Scene extends Base {
+  onKeyDown(ev) {
+    return this.run(ev, (s) => call(s, "POST", `/api/scenes/${encodeURIComponent(s.scene)}/recall`, {confirm: !!s.confirm}));
+  }
+}
+class Step extends Base {
+  onKeyDown(ev) {
+    return this.run(ev, (s) => call(s, "POST", `/api/speakers/${encodeURIComponent(s.speaker)}/settings/${encodeURIComponent(s.key || "level")}/step`,
+      {delta: Number(s.delta || 1), confirm: !!s.confirm}));
+  }
+}
+class Toggle extends Base {
+  onKeyDown(ev) {
+    return this.run(ev, (s) => call(s, "POST", `/api/speakers/${encodeURIComponent(s.speaker)}/settings/${encodeURIComponent(s.key || "mute")}/toggle`, {confirm: !!s.confirm}));
+  }
+}
+class Preset extends Base {
+  onKeyDown(ev) {
+    const val = (v) => (isNaN(Number(v)) ? v : Number(v));
+    return this.run(ev, (s) => call(s, "PATCH", `/api/speakers/${encodeURIComponent(s.speaker)}/settings/${encodeURIComponent(s.key || "preset")}`,
+      {value: val(s.value), confirm: !!s.confirm}));
+  }
+}
+
+class Cycle extends Base {
+  onKeyDown(ev) {
+    return this.run(ev, (s) => call(s, "POST", `/api/speakers/${encodeURIComponent(s.speaker)}/settings/${encodeURIComponent(s.key || "mode")}/cycle`,
+      {delta: Number(s.delta || 1), confirm: !!s.confirm}));
+  }
+}
+class Reset extends Base {
+  onKeyDown(ev) {
+    return this.run(ev, (s) => call(s, "POST", `/api/speakers/${encodeURIComponent(s.speaker)}/reset`, {scope: s.scope || "eq", confirm: !!s.confirm}));
+  }
+}
+class Conn extends Base {
+  onKeyDown(ev) {
+    return this.run(ev, (s) => call(s, "POST", s.speaker ? `/api/speakers/${encodeURIComponent(s.speaker)}/${s.op || "reconnect"}` : "/api/connect-all"));
+  }
+}
+class Lock extends Base {
+  onKeyDown(ev) { return this.run(ev, (s) => call(s, "POST", "/api/protection/lock")); }
+}
+// op: set | step | toggle | cycle. Sends to every member of a group.
+class Group extends Base {
+  onKeyDown(ev) {
+    const val = (v) => (v === undefined || v === "" || isNaN(Number(v)) ? v : Number(v));
+    return this.run(ev, (s) => {
+      const op = s.op || "step", key = encodeURIComponent(s.key || "level"), g = `/api/groups/${encodeURIComponent(s.group)}/settings/${key}`;
+      if (op === "set") return call(s, "PATCH", g, {value: val(s.value), confirm: !!s.confirm});
+      if (op === "step") return call(s, "POST", `${g}/step`, {delta: Number(s.delta || 1), confirm: !!s.confirm});
+      return call(s, "POST", `${g}/${op}`, {confirm: !!s.confirm, delta: Number(s.delta || 1)});
+    });
+  }
+}
+
+// action() returns a subclass that carries manifestId; register that subclass.
+const reg = (id, C) => streamDeck.actions.registerAction(new (action({UUID: "io.github.dizzysound.evbt." + id})(C))());
+for (const [id, C] of [["scene", Scene], ["step", Step], ["toggle", Toggle], ["preset", Preset],
+  ["cycle", Cycle], ["reset", Reset], ["connection", Conn], ["lock", Lock], ["group", Group]]) reg(id, C);
+streamDeck.connect();

@@ -1,0 +1,22 @@
+{
+  "$schema": "../node_modules/@companion-module/base/assets/manifest.schema.json",
+  "id": "evbt-control",
+  "name": "evbt-control",
+  "manufacturer": "Electro-Voice",
+  "shortname": "evbt",
+  "description": "Control Electro-Voice QuickSmart speakers through the local EV BT control app",
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": "https://example.invalid/evbt-control",
+  "bugs": "",
+  "maintainers": [{ "name": "EV BT control", "email": "noreply@example.invalid" }],
+  "legacyIds": [],
+  "runtime": {
+    "type": "node22",
+    "api": "nodejs-ipc",
+    "apiVersion": "0.0.0",
+    "entrypoint": "../main.js"
+  },
+  "products": ["Electro-Voice Evolve 50", "Electro-Voice ELX200-18SP"],
+  "keywords": ["audio", "speaker", "bluetooth"]
+}

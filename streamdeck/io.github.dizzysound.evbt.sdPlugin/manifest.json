@@ -1,0 +1,165 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "SDKVersion": 2,
+  "UUID": "io.github.dizzysound.evbt",
+  "Name": "EV Speaker Control",
+  "Version": "0.2.0.0",
+  "Author": "ev-bt-control contributors",
+  "Description": "Control EV speakers (levels, mute, mode, LED, presets, snapshots, groups, connections) via the local evbt API.",
+  "Icon": "imgs/plugin",
+  "CodePath": "bin/plugin.js",
+  "Nodejs": {
+    "Version": "20",
+    "Debug": "disabled"
+  },
+  "OS": [
+    {
+      "Platform": "mac",
+      "MinimumVersion": "12"
+    },
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Software": {
+    "MinimumVersion": "6.6"
+  },
+  "Actions": [
+    {
+      "UUID": "io.github.dizzysound.evbt.scene",
+      "Name": "Recall snapshot",
+      "Icon": "imgs/scene",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/scene.html",
+      "States": [
+        {
+          "Image": "imgs/scene",
+          "TitleAlignment": "bottom"
+        }
+      ]
+    },
+    {
+      "UUID": "io.github.dizzysound.evbt.step",
+      "Name": "Step level",
+      "Icon": "imgs/step",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/step.html",
+      "States": [
+        {
+          "Image": "imgs/step",
+          "TitleAlignment": "bottom"
+        }
+      ]
+    },
+    {
+      "UUID": "io.github.dizzysound.evbt.toggle",
+      "Name": "Toggle (mute etc.)",
+      "Icon": "imgs/toggle",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/toggle.html",
+      "States": [
+        {
+          "Image": "imgs/toggle",
+          "TitleAlignment": "bottom"
+        }
+      ]
+    },
+    {
+      "UUID": "io.github.dizzysound.evbt.preset",
+      "Name": "Set value (preset, mode, LED, title...)",
+      "Icon": "imgs/preset",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/preset.html",
+      "States": [
+        {
+          "Image": "imgs/preset",
+          "TitleAlignment": "bottom"
+        }
+      ]
+    },
+    {
+      "UUID": "io.github.dizzysound.evbt.cycle",
+      "Name": "Cycle mode / LED / low pass",
+      "Icon": "imgs/preset",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/cycle.html",
+      "States": [
+        {
+          "Image": "imgs/preset",
+          "TitleAlignment": "bottom"
+        }
+      ]
+    },
+    {
+      "UUID": "io.github.dizzysound.evbt.reset",
+      "Name": "Reset EQ / inputs",
+      "Icon": "imgs/step",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/reset.html",
+      "States": [
+        {
+          "Image": "imgs/step",
+          "TitleAlignment": "bottom"
+        }
+      ]
+    },
+    {
+      "UUID": "io.github.dizzysound.evbt.connection",
+      "Name": "Connect / reconnect",
+      "Icon": "imgs/toggle",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/connection.html",
+      "States": [
+        {
+          "Image": "imgs/toggle",
+          "TitleAlignment": "bottom"
+        }
+      ]
+    },
+    {
+      "UUID": "io.github.dizzysound.evbt.lock",
+      "Name": "Lock app (System Protection)",
+      "Icon": "imgs/toggle",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/lock.html",
+      "States": [
+        {
+          "Image": "imgs/toggle",
+          "TitleAlignment": "bottom"
+        }
+      ]
+    },
+    {
+      "UUID": "io.github.dizzysound.evbt.group",
+      "Name": "Group action (level, mute, mode)",
+      "Icon": "imgs/step",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/group.html",
+      "States": [
+        {
+          "Image": "imgs/step",
+          "TitleAlignment": "bottom"
+        }
+      ]
+    }
+  ]
+}

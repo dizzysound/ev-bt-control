@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>EV speaker control</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/static/style.css"></head>
+<body>
+<header><h1>EV speaker control</h1><span id="badge"></span>
+<button id="discover">Rescan</button><button id="connect-all">Connect all</button>
+<button id="copy">Copy settings</button><button id="lock-btn"></button>
+<button id="settings-btn">App settings</button><span id="conn">connecting...</span></header>
+<section id="scenes"><b>Snapshots</b> <span id="scene-list"></span><br>
+<input id="scene-name" placeholder="snapshot name">
+<select id="scene-scope"><option value="device">device (all)</option><option value="eq">EQ only</option><option value="input">inputs only</option></select>
+<button id="scene-save">Save current</button></section>
+<section id="groups"><b>Groups</b> <span id="group-list"></span><br>
+<input id="group-name" placeholder="group name"><span id="group-members"></span>
+<button id="group-save">Save group</button></section>
+<main id="speakers"></main>
+<dialog id="settings"><h3>App settings</h3><div id="app-form"></div>
+<h3>System Protection (app lock)</h3><input id="pw" type="password" placeholder="password">
+<button id="pw-set">Set + lock</button><button id="pw-unlock">Unlock</button><button id="pw-remove">Remove</button>
+<h3>Developer</h3><pre id="wire"></pre><button id="wire-refresh">Refresh wire log</button>
+<form method="dialog"><button>Close</button></form></dialog>
+<p id="msg"></p>
+<script src="/static/app.js"></script></body></html>

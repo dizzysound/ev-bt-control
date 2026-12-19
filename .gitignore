@@ -1,0 +1,17 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+node_modules/
+streamdeck/io.github.dizzysound.evbt.sdPlugin/bin/
+evbt-data.json
+evbt-data.tmp
+scenes.json
+*.bundle
+.env
+.DS_Store

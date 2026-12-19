@@ -1,0 +1,15 @@
+:root{--bg:#16181c;--panel:#22262c;--fg:#e8e8e8;--accent:#f2b400}
+body.light{--bg:#f1f1f1;--panel:#fff;--fg:#1a1a1a}
+body.live{--accent:#2aa3ff}body.dynacord{--accent:#e2231a}
+body{font:15px system-ui,sans-serif;margin:0;background:var(--bg);color:var(--fg)}
+header{display:flex;gap:.6em;align-items:center;padding:.6em 1em;background:var(--panel);flex-wrap:wrap}
+h1{font-size:1.1em;margin:0;flex:1}#badge{background:#b58900;color:#000;padding:2px 8px;border-radius:4px}
+section{padding:.6em 1em}section button,header button{margin:0 .2em}
+main{display:flex;flex-wrap:wrap;gap:1em;padding:1em}body.lefty main{flex-direction:row-reverse}
+.panel{background:var(--panel);border-radius:8px;padding:1em;min-width:300px;flex:1}
+.panel h2{margin:0 0 .5em;font-size:1.05em;border-left:4px solid var(--accent);padding-left:.4em}
+.row{display:flex;align-items:center;gap:.5em;margin:.35em 0}.row label{width:10em}
+.row input[type=range]{flex:1}.val{width:5em;text-align:right}.ro{opacity:.85}.ro .val{width:auto}
+.st-connected{color:#5c5}.st-error{color:#f77}.st-connecting{color:#fb0}.st-disconnected{color:#999}
+.clip{color:#f44;font-weight:bold}.small{font-size:.85em;opacity:.8}
+#msg{padding:0 1em;color:#f77}dialog{max-width:520px}pre{max-height:12em;overflow:auto;font-size:.75em}
