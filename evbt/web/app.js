@@ -7,7 +7,7 @@ const TOKEN_KEY = 'evbt-token';
 let authRequired = false;
 const token = () => localStorage.getItem(TOKEN_KEY) || '';
 function askToken() {
-  const t = prompt('API token (run "evbt --show-token" on the computer that runs the server)');
+  const t = prompt('Paste the API token.\nGet it on the computer that runs evbt: open a terminal and run  evbt --show-token\n(or open the file named "token" in the evbt config folder: Windows %APPDATA%\\evbt, macOS ~/Library/Application Support/evbt, Linux ~/.config/evbt).');
   if (t) localStorage.setItem(TOKEN_KEY, t.trim());
   return !!t;
 }

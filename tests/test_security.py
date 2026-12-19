@@ -296,3 +296,21 @@ def test_connect_timeout_is_not_success(tmp_path):
         assert res["sub"]["connection"] == "error" and res["sub"]["error"]
         assert any(r["connection"] == "connected" for k, r in res.items() if k != "sub")
     asyncio.run(go())
+
+
+def test_ws_bad_token_closes_1008_but_timeout_closes_4408(client, monkeypatch):
+    from starlette.websockets import WebSocketDisconnect
+    with client.websocket_connect("/api/ws", headers=WSH) as ws:
+        ws.send_json({"type": "auth", "token": "wrong"})
+        with pytest.raises(WebSocketDisconnect) as e:
+            ws.receive_json()
+    assert e.value.code == 1008
+
+    async def late(coro, timeout):
+        coro.close()
+        raise asyncio.TimeoutError
+    monkeypatch.setattr("evbt.api.asyncio.wait_for", late)
+    with client.websocket_connect("/api/ws", headers=WSH) as ws:
+        with pytest.raises(WebSocketDisconnect) as e:
+            ws.receive_json()
+    assert e.value.code == 4408

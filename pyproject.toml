@@ -25,6 +25,9 @@ evbt = "evbt.api:main"
 [tool.setuptools]
 packages = ["evbt"]
 
+[tool.setuptools.package-data]
+evbt = ["web/*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_default_fixture_loop_scope = "function"
