@@ -93,3 +93,14 @@ def test_mid_freq_raw_roundtrip():
     w = WIRES["evolve50"]["mid_freq"]
     assert w.decode(b"\x00\x00") is None            # raw 0 is never shown as a valid value
     assert w.decode(w.encode(170)) == 170 and w.encode(170) == b"\xaa\x00"
+
+def test_readcheck_unset_mid_freq_is_not_a_problem():
+    """Real readback (Evolve 50, mid_freq raw 0000) decodes to None; readcheck must not flag it."""
+    from evbt.readcheck import sane
+    rb = json.loads((pathlib.Path(__file__).parent / "data" / "readcheck_gil11613.json").read_text())[0]
+    raw = {e["key"]: bytes.fromhex(e["hex"]) for e in rb["raw"]}
+    assert raw["mid_freq"] == b"\x00\x00"
+    v = WIRES[rb["model"]]["mid_freq"].decode(raw["mid_freq"])
+    assert v is None
+    assert sane(rb["model"], "mid_freq", v)
+    assert not sane(rb["model"], "level", None)   # None is only OK for unset-capable wires
