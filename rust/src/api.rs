@@ -602,7 +602,7 @@ fn body_schema(m: &str, p: &str) -> Option<Value> {
     } else if p.starts_with("/api/app-settings/") && m == "put" {
         obj(json!({"value": {}}), &["value"])
     } else if p.starts_with("/api/protection/") {
-        obj(json!({"password": {"type": "string"}}), &[])
+        obj(json!({"password": {"type": "string"}}), &["password"])
     } else {
         return None;
     };
