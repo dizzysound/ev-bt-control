@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Windows app has no console window any more. It logs to `evbt.log` in the config folder, shows a message box if it cannot start, and still prints for `--show-token` and other options when started from a console.
 - Prebuilt apps for Windows x64, macOS (Apple silicon and Intel) and Linux x64, built by the Release workflow, with the Stream Deck plugin (`.streamDeckPlugin`), the Companion module package and SHA-256 sums.
 - `evbt service install|uninstall|status`: start at login per user (Startup entry, launchd LaunchAgent, systemd `--user`), no admin needed.
 - The web files now ship inside the Python package, so `pipx install` / `uv tool install` from git works.

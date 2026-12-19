@@ -29,7 +29,8 @@ def main(exe: str) -> int:
         return 1
     tok = subprocess.run([exe, "--show-token"], env=env, capture_output=True, text=True, timeout=60).stdout.strip()
     assert len(tok) >= 32, "no token created"
-    p = subprocess.Popen([exe, "--transport", "sim", "--port", port, "--no-browser"], env=env,
+    logfile = os.path.join(home, "run.log")
+    p = subprocess.Popen([exe, "--transport", "sim", "--port", port, "--no-browser", "--log-file", logfile], env=env,
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     try:
         for _ in range(60):
@@ -55,6 +56,7 @@ def main(exe: str) -> int:
         s, body = get(base + "/api/state", tok)
         state = json.loads(body)
         assert s == 200 and state.get("speakers"), f"no simulated speakers: {state}"
+        assert os.path.getsize(logfile) > 0, "log file is empty"
         print(f"OK: {len(state['speakers'])} simulated speakers")
         return 0
     finally:
