@@ -1,13 +1,17 @@
 <!doctype html><html><head><meta charset="utf-8">
-<script src="vendor/sdpi-components.js"></script></head>
+<script src="vendor/sdpi-components.js"></script>
+<style>.help{margin:6px 12px 10px;opacity:.75;font-size:11px;line-height:1.4} details{margin:10px 12px;font-size:11px} summary{cursor:pointer;opacity:.8}</style></head>
 <body>
-<p style="margin:6px 12px;opacity:.8">Each press sends one operation to every speaker in the group. Step needs a number setting, Toggle an on/off setting, Cycle a choice setting.</p>
-<sdpi-item label="API URL"><sdpi-textfield setting="url" placeholder="http://127.0.0.1:8765"></sdpi-textfield></sdpi-item>
-<sdpi-item label="API token"><sdpi-password global setting="token" placeholder="leave empty on the PC that runs evbt (no typing needed)"></sdpi-password></sdpi-item>
+<div class="help">Applies one operation to every speaker in a group. Create groups in the app's web page first.</div>
 <sdpi-item label="Group"><sdpi-select setting="group" datasource="getGroups" loading="Loading groups..." placeholder="Choose..."></sdpi-select></sdpi-item>
-<sdpi-item label="Operation"><sdpi-select setting="op"><option value="step">Step</option><option value="toggle">Toggle</option><option value="cycle">Cycle</option><option value="set">Set value</option></sdpi-select></sdpi-item>
+<sdpi-item label="Operation"><sdpi-select setting="op" default="step"><option value="step">Step (up / down)</option><option value="toggle">Toggle on / off</option><option value="cycle">Cycle options</option><option value="set">Set a value</option></sdpi-select></sdpi-item>
 <sdpi-item label="Setting"><sdpi-select setting="key" datasource="getKeys" loading="Loading settings..." placeholder="Choose..."></sdpi-select></sdpi-item>
-<sdpi-item label="Step / direction"><sdpi-textfield setting="delta" default="1" placeholder="1"></sdpi-textfield></sdpi-item>
-<sdpi-item label="Value (set)"><sdpi-textfield setting="value" placeholder=""></sdpi-textfield></sdpi-item>
-<sdpi-item label="Confirm writes"><sdpi-checkbox setting="confirm"></sdpi-checkbox></sdpi-item>
+<sdpi-item label="Direction"><sdpi-select setting="dir" default="up"><option value="up">Up / next</option><option value="down">Down / previous</option></sdpi-select></sdpi-item>
+<sdpi-item label="Amount"><sdpi-textfield setting="amount" placeholder="1"></sdpi-textfield></sdpi-item>
+<sdpi-item label="Value"><sdpi-textfield setting="value" placeholder="only for Set a value"></sdpi-textfield></sdpi-item>
+<div class="help">Pressing the key makes the change at once. Direction and Amount are used by Step and Cycle. Value is used only by Set a value.</div>
+<details><summary>Advanced (leave as is)</summary>
+<sdpi-item label="API URL"><sdpi-textfield setting="url" placeholder="http://127.0.0.1:8765"></sdpi-textfield></sdpi-item>
+<sdpi-item label="API token"><sdpi-password global setting="token" placeholder="empty = automatic on the PC that runs evbt"></sdpi-password></sdpi-item>
+</details>
 </body></html>

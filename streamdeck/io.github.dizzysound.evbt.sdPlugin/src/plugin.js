@@ -1,6 +1,5 @@
 import streamDeck, { action, SingletonAction } from "@elgato/streamdeck";
 import { apiBase } from "./api-url.js";
-import { keyItems } from "./keys.js";
 
 // Thin client of the local evbt HTTP API. Per-key settings come from the property inspector.
 // No token typed in the plugin: ask the evbt on this computer for it (it answers only a loopback request).
@@ -52,29 +51,60 @@ async function lists(ev, kind) {
   }
   if (kind === "scenes") return (st.scenes || []).map((n) => ({value: n, label: n}));
   if (kind === "groups") return Object.entries(st.groups || {}).map(([n, g]) => ({value: n, label: g.label || n}));
-  if (kind === "keys" || kind === "stepKeys" || kind === "toggleKeys" || kind === "cycleKeys") {
+  if (kind.startsWith("keys")) {
+    const want = {keysNumber: "number", keysBool: "bool", keysEnum: "enum"}[kind];   // keysAll: every writable setting
     const specs = await call(s, "GET", "/api/specs");
     const cur = sp.find((x) => x.id === s.speaker);
     const models = cur ? [cur.model] : [...new Set(sp.map((x) => x.model))];
-    const filter = {stepKeys: "steppable", toggleKeys: "toggleable", cycleKeys: "cyclable"}[kind];
-    return keyItems(models.map((m) => specs[m]), filter);
+    const seen = new Map();
+    for (const m of models) for (const k of specs[m] || []) {
+      if (k.writable === false || (want && k.kind !== want) || seen.has(k.key)) continue;
+      seen.set(k.key, keyLabel(k));
+    }
+    return [...seen].map(([value, label]) => ({value, label}));
   }
   return [];
 }
-const KINDS = {getSpeakers: "speakers", getSpeakersAll: "speakersAll", getScenes: "scenes", getGroups: "groups", getKeys: "keys", getStepKeys: "stepKeys", getToggleKeys: "toggleKeys", getCycleKeys: "cycleKeys"};
+const KINDS = {getSpeakers: "speakers", getSpeakersAll: "speakersAll", getScenes: "scenes", getGroups: "groups",
+  getKeys: "keysAll", getKeysNumber: "keysNumber", getKeysBool: "keysBool", getKeysEnum: "keysEnum"};
 
-// "true"/"false" become booleans only when the chosen setting is on/off; text settings keep the literal word.
-async function typedValue(s, v) {
-  if (v === "true" || v === "false") {
-    let isBool = false;
-    try {
-      const specs = await call(s, "GET", "/api/specs");
-      const kinds = Object.values(specs).flatMap((l) => (l || []).filter((k) => k.key === s.key).map((k) => k.kind));
-      isBool = kinds.includes("bool") && !kinds.includes("text");
-    } catch { /* specs unavailable: send the text */ }
-    return isBool ? v === "true" : v;
+// Plain-words label for the Setting dropdown: name plus what values it accepts.
+function keyLabel(k) {
+  if (k.kind === "number") return `${k.name} (${k.min} to ${k.max}${k.unit ? " " + k.unit : ""})`;
+  if (k.kind === "enum") return `${k.name} (${(k.options || []).join(", ")})`;
+  if (k.kind === "bool") return `${k.name} (on / off)`;
+  return k.name;
+}
+// Turn what the user typed in the Value box into what the app expects (on/off, option name, number).
+async function coerce(s, raw) {
+  const text = String(raw === undefined ? "" : raw).trim();
+  const st = await call(s, "GET", "/api/state");
+  const cur = (st.speakers || []).find((x) => x.id === s.speaker);
+  const specs = await call(s, "GET", "/api/specs");
+  const spec = cur && (specs[cur.model] || []).find((k) => k.key === s.key);
+  if (!spec) return isNaN(Number(text)) || text === "" ? text : Number(text);
+  if (spec.kind === "bool") {
+    if (/^(on|true|yes|1)$/i.test(text)) return true;
+    if (/^(off|false|no|0)$/i.test(text)) return false;
+    throw new Error(`${spec.key}: type on or off`);
   }
-  return v === undefined || v === "" || isNaN(Number(v)) ? v : Number(v);
+  if (spec.kind === "enum") {
+    const norm = (v) => String(v).toLowerCase().replace(/[\s_-]+/g, "");
+    const hit = (spec.options || []).find((o) => norm(o) === norm(text));
+    if (!hit) throw new Error(`${spec.key}: pick one of ${(spec.options || []).join(", ")}`);
+    return hit;
+  }
+  if (spec.kind === "number") {
+    if (text === "" || isNaN(Number(text))) throw new Error(`${spec.key}: type a number ${spec.min} to ${spec.max}`);
+    return Number(text);
+  }
+  return text;
+}
+// Direction + amount: "up"/"down" (or the old signed Step box) times the amount; default amount 1.
+function delta(s) {
+  const amt = Math.abs(Number(s.amount || (s.dir ? 1 : s.delta) || 1)) || 1;
+  if (s.dir) return s.dir === "down" || s.dir === "prev" ? -amt : amt;
+  return Number(s.delta || 1);
 }
 
 class Base extends SingletonAction {
@@ -95,36 +125,36 @@ class Base extends SingletonAction {
 
 class Scene extends Base {
   onKeyDown(ev) {
-    return this.run(ev, (s) => call(s, "POST", `/api/scenes/${encodeURIComponent(s.scene)}/recall`, {confirm: !!s.confirm}));
+    return this.run(ev, (s) => call(s, "POST", `/api/scenes/${encodeURIComponent(s.scene)}/recall`, {confirm: true}));
   }
 }
 class Step extends Base {
   onKeyDown(ev) {
     return this.run(ev, (s) => call(s, "POST", `/api/speakers/${encodeURIComponent(s.speaker)}/settings/${encodeURIComponent(s.key || "level")}/step`,
-      {delta: Number(s.delta || 1), confirm: !!s.confirm}));
+      {delta: delta(s), confirm: true}));
   }
 }
 class Toggle extends Base {
   onKeyDown(ev) {
-    return this.run(ev, (s) => call(s, "POST", `/api/speakers/${encodeURIComponent(s.speaker)}/settings/${encodeURIComponent(s.key || "mute")}/toggle`, {confirm: !!s.confirm}));
+    return this.run(ev, (s) => call(s, "POST", `/api/speakers/${encodeURIComponent(s.speaker)}/settings/${encodeURIComponent(s.key || "mute")}/toggle`, {confirm: true}));
   }
 }
 class Preset extends Base {
   onKeyDown(ev) {
     return this.run(ev, async (s) => call(s, "PATCH", `/api/speakers/${encodeURIComponent(s.speaker)}/settings/${encodeURIComponent(s.key || "preset")}`,
-      {value: await typedValue({...s, key: s.key || "preset"}, s.value), confirm: !!s.confirm}));
+      {value: await coerce({...s, key: s.key || "preset"}, s.value), confirm: true}));
   }
 }
 
 class Cycle extends Base {
   onKeyDown(ev) {
     return this.run(ev, (s) => call(s, "POST", `/api/speakers/${encodeURIComponent(s.speaker)}/settings/${encodeURIComponent(s.key || "mode")}/cycle`,
-      {delta: Number(s.delta || 1), confirm: !!s.confirm}));
+      {delta: delta(s), confirm: true}));
   }
 }
 class Reset extends Base {
   onKeyDown(ev) {
-    return this.run(ev, (s) => call(s, "POST", `/api/speakers/${encodeURIComponent(s.speaker)}/reset`, {scope: s.scope || "eq", confirm: !!s.confirm}));
+    return this.run(ev, (s) => call(s, "POST", `/api/speakers/${encodeURIComponent(s.speaker)}/reset`, {scope: s.scope || "eq", confirm: true}));
   }
 }
 class Conn extends Base {
@@ -140,14 +170,21 @@ class Conn extends Base {
 class Lock extends Base {
   onKeyDown(ev) { return this.run(ev, (s) => call(s, "POST", "/api/protection/lock")); }
 }
+// A group has no single speaker: coerce against the first member that is a known speaker.
+async function groupValue(s) {
+  const st = await call(s, "GET", "/api/state");
+  const g = (st.groups || {})[s.group] || {};
+  const first = (g.speakers || g.members || [])[0];
+  return coerce({...s, speaker: first, key: s.key || "level"}, s.value);
+}
 // op: set | step | toggle | cycle. Sends to every member of a group.
 class Group extends Base {
   onKeyDown(ev) {
     return this.run(ev, async (s) => {
       const op = s.op || "step", key = encodeURIComponent(s.key || "level"), g = `/api/groups/${encodeURIComponent(s.group)}/settings/${key}`;
-      if (op === "set") return call(s, "PATCH", g, {value: await typedValue({...s, key: s.key || "level"}, s.value), confirm: !!s.confirm});
-      if (op === "step") return call(s, "POST", `${g}/step`, {delta: Number(s.delta || 1), confirm: !!s.confirm});
-      return call(s, "POST", `${g}/${op}`, {confirm: !!s.confirm, delta: Number(s.delta || 1)});
+      if (op === "set") return call(s, "PATCH", g, {value: await groupValue(s), confirm: true});
+      if (op === "step") return call(s, "POST", `${g}/step`, {delta: delta(s), confirm: true});
+      return call(s, "POST", `${g}/${op}`, {confirm: true, delta: delta(s)});
     });
   }
 }

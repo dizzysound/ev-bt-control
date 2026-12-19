@@ -1,10 +1,15 @@
 <!doctype html><html><head><meta charset="utf-8">
-<script src="vendor/sdpi-components.js"></script></head>
+<script src="vendor/sdpi-components.js"></script>
+<style>.help{margin:6px 12px 10px;opacity:.75;font-size:11px;line-height:1.4} details{margin:10px 12px;font-size:11px} summary{cursor:pointer;opacity:.8}</style></head>
 <body>
-<p style="margin:6px 12px;opacity:.8">Each press raises or lowers one number setting (volume, EQ gain, frequency). On/off settings are on the Toggle key.</p>
+<div class="help">Each press nudges one level-type setting (for example Master level) up or down. Make two keys, one Up and one Down.</div>
+<sdpi-item label="Speaker"><sdpi-select setting="speaker" datasource="getSpeakers" loading="Loading speakers..." placeholder="Choose..."></sdpi-select></sdpi-item>
+<sdpi-item label="Setting"><sdpi-select setting="key" datasource="getKeysNumber" loading="Loading settings..." placeholder="Choose..."></sdpi-select></sdpi-item>
+<sdpi-item label="Direction"><sdpi-select setting="dir" default="up"><option value="up">Up (raise)</option><option value="down">Down (lower)</option></sdpi-select></sdpi-item>
+<sdpi-item label="Amount"><sdpi-textfield setting="amount" placeholder="1"></sdpi-textfield></sdpi-item>
+<div class="help">Amount is in the setting's own unit (dB, Hz...). Empty = 1. Large jumps are refused by the app.</div>
+<details><summary>Advanced (leave as is)</summary>
 <sdpi-item label="API URL"><sdpi-textfield setting="url" placeholder="http://127.0.0.1:8765"></sdpi-textfield></sdpi-item>
-<sdpi-item label="API token"><sdpi-password global setting="token" placeholder="leave empty on the PC that runs evbt (no typing needed)"></sdpi-password></sdpi-item>
-<sdpi-item label="Speaker"><sdpi-select setting="speaker" datasource="getSpeakers" loading="Loading speakers..." placeholder="Choose..."></sdpi-select></sdpi-item><sdpi-item label="Setting"><sdpi-select setting="key" datasource="getStepKeys" loading="Loading settings..." placeholder="Choose..."></sdpi-select></sdpi-item><sdpi-item label="Step per press (empty = 1)"><sdpi-textfield setting="delta" placeholder="1 (use -1 to go down)"></sdpi-textfield></sdpi-item>
-<p style="margin:6px 12px;opacity:.8">Step per press is in the unit of the setting you chose. The Setting list shows that unit and range.</p>
-<sdpi-item label="Confirm writes"><sdpi-checkbox setting="confirm"></sdpi-checkbox></sdpi-item>
+<sdpi-item label="API token"><sdpi-password global setting="token" placeholder="empty = automatic on the PC that runs evbt"></sdpi-password></sdpi-item>
+</details>
 </body></html>

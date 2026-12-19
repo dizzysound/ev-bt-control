@@ -1,10 +1,12 @@
 <!doctype html><html><head><meta charset="utf-8">
-<script src="vendor/sdpi-components.js"></script></head>
+<script src="vendor/sdpi-components.js"></script>
+<style>.help{margin:6px 12px 10px;opacity:.75;font-size:11px;line-height:1.4} details{margin:10px 12px;font-size:11px} summary{cursor:pointer;opacity:.8}</style></head>
 <body>
-<p style="margin:6px 12px;opacity:.8">Each press resets one speaker to its factory values for the scope you choose.</p>
-<sdpi-item label="API URL"><sdpi-textfield setting="url" placeholder="http://127.0.0.1:8765"></sdpi-textfield></sdpi-item>
-<sdpi-item label="API token"><sdpi-password global setting="token" placeholder="leave empty on the PC that runs evbt (no typing needed)"></sdpi-password></sdpi-item>
+<div class="help">Resets one speaker to defaults. Pick how much to reset.</div>
 <sdpi-item label="Speaker"><sdpi-select setting="speaker" datasource="getSpeakers" loading="Loading speakers..." placeholder="Choose..."></sdpi-select></sdpi-item>
-<sdpi-item label="Scope"><sdpi-select setting="scope"><option value="eq">EQ</option><option value="input">Inputs (phantom)</option><option value="device">All device settings</option></sdpi-select></sdpi-item>
-<sdpi-item label="Confirm writes"><sdpi-checkbox setting="confirm"></sdpi-checkbox></sdpi-item>
+<sdpi-item label="What to reset"><sdpi-select setting="scope" default="eq"><option value="eq">EQ only (bass, mid, treble)</option><option value="input">Inputs (phantom power)</option><option value="device">All device settings</option></sdpi-select></sdpi-item>
+<details><summary>Advanced (leave as is)</summary>
+<sdpi-item label="API URL"><sdpi-textfield setting="url" placeholder="http://127.0.0.1:8765"></sdpi-textfield></sdpi-item>
+<sdpi-item label="API token"><sdpi-password global setting="token" placeholder="empty = automatic on the PC that runs evbt"></sdpi-password></sdpi-item>
+</details>
 </body></html>

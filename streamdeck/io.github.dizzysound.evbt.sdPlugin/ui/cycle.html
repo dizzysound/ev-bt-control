@@ -1,11 +1,13 @@
 <!doctype html><html><head><meta charset="utf-8">
-<script src="vendor/sdpi-components.js"></script></head>
+<script src="vendor/sdpi-components.js"></script>
+<style>.help{margin:6px 12px 10px;opacity:.75;font-size:11px;line-height:1.4} details{margin:10px 12px;font-size:11px} summary{cursor:pointer;opacity:.8}</style></head>
 <body>
-<p style="margin:6px 12px;opacity:.8">Each press moves one choice setting (for example crossover) to the next choice, or back with -1.</p>
-<sdpi-item label="API URL"><sdpi-textfield setting="url" placeholder="http://127.0.0.1:8765"></sdpi-textfield></sdpi-item>
-<sdpi-item label="API token"><sdpi-password global setting="token" placeholder="leave empty on the PC that runs evbt (no typing needed)"></sdpi-password></sdpi-item>
+<div class="help">Each press moves a choice setting (for example Mode) to the next or previous option.</div>
 <sdpi-item label="Speaker"><sdpi-select setting="speaker" datasource="getSpeakers" loading="Loading speakers..." placeholder="Choose..."></sdpi-select></sdpi-item>
-<sdpi-item label="Setting"><sdpi-select setting="key" datasource="getCycleKeys" loading="Loading settings..." placeholder="Choose..."></sdpi-select></sdpi-item>
-<sdpi-item label="Direction (empty = 1)"><sdpi-textfield setting="delta" placeholder="1 = next, -1 = back"></sdpi-textfield></sdpi-item>
-<sdpi-item label="Confirm writes"><sdpi-checkbox setting="confirm"></sdpi-checkbox></sdpi-item>
+<sdpi-item label="Setting"><sdpi-select setting="key" datasource="getKeysEnum" loading="Loading settings..." placeholder="Choose..."></sdpi-select></sdpi-item>
+<sdpi-item label="Direction"><sdpi-select setting="dir" default="next"><option value="next">Next option</option><option value="prev">Previous option</option></sdpi-select></sdpi-item>
+<details><summary>Advanced (leave as is)</summary>
+<sdpi-item label="API URL"><sdpi-textfield setting="url" placeholder="http://127.0.0.1:8765"></sdpi-textfield></sdpi-item>
+<sdpi-item label="API token"><sdpi-password global setting="token" placeholder="empty = automatic on the PC that runs evbt"></sdpi-password></sdpi-item>
+</details>
 </body></html>
