@@ -386,10 +386,10 @@ def _migrate_legacy_data(dest: Path) -> None:
             os.link(tmp, dest)
         except FileExistsError:
             return
-        except OSError:                      # no hard links on this file system
-            if dest.exists():
-                return
-            os.replace(tmp, dest)
+        except OSError:                      # no hard links on this file system: skip, never overwrite
+            print(f"Could not copy {legacy} to {dest}; copy it by hand if you want your saved data.",
+                  file=sys.stderr)
+            return
         print(f"Copied your saved data from {legacy} to {dest}", file=sys.stderr)
     finally:
         tmp.unlink(missing_ok=True)
