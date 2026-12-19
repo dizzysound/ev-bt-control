@@ -245,36 +245,6 @@ def test_migration_never_overwrites_existing_destination(tmp_path, monkeypatch):
     monkeypatch.undo()
     assert dest.read_text() == '{"x": 1}'
     assert not list(dest.parent.glob("*.tmp"))
-p='/Users/chrisgillespie/Developer/cmi-gil11218/App/crates/cmi-workers/src/automation/payloads.rs'
-s=open(p).read()
-anchor="    /// A lattice job that never set the residual switch fits residuals"
-assert s.count(anchor)==1
-test='''    /// The greyscale and cube stages keep or drop the HDR10 playback response together.
-    #[test]
-    fn the_playback_response_reaches_both_stages_only_for_an_explicit_full_inverse() {
-        let key = "hdr10_playback_response";
-        let cases = [
-            (json!({"lg_autocal_3dlut_volume_light_only":true}), false),
-            (json!({}), false),
-            (json!({"lg_autocal_3dlut_volume_method":"auto"}), false),
-            (json!({"lg_autocal_3dlut_volume_light_only":false}), true),
-        ];
-        for (extra, kept) in cases {
-            let mut cal = json!({"method":"hybrid", key:"c1_b1296"});
-            for (name, value) in extra.as_object().unwrap() {
-                cal[name] = value.clone();
-            }
-            let item = json!({"signal_format":"hdr10","calibration":cal});
-            let cube = three_d_payload(&item, "r", &Value::Null, json!({}));
-            let grey = greyscale_payload(&item, "r", &[]);
-            assert_eq!(cube.get(key).is_some(), kept, "cube {extra}");
-            assert_eq!(grey.get(key).is_some(), kept, "greyscale {extra}");
-        }
-    }
-
-'''
-s=s.replace(anchor,test+anchor,1)
-open(p,'w').write(s)
 
 def test_migrate_without_hard_links_never_overwrites(tmp_path, monkeypatch):
     import evbt.api as api
