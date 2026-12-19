@@ -97,7 +97,7 @@ class Toggle extends Base {
 }
 class Preset extends Base {
   onKeyDown(ev) {
-    const val = (v) => (isNaN(Number(v)) ? v : Number(v));
+    const val = (v) => (v === "true" ? true : v === "false" ? false : isNaN(Number(v)) ? v : Number(v));
     return this.run(ev, (s) => call(s, "PATCH", `/api/speakers/${encodeURIComponent(s.speaker)}/settings/${encodeURIComponent(s.key || "preset")}`,
       {value: val(s.value), confirm: !!s.confirm}));
   }
@@ -130,7 +130,7 @@ class Lock extends Base {
 // op: set | step | toggle | cycle. Sends to every member of a group.
 class Group extends Base {
   onKeyDown(ev) {
-    const val = (v) => (v === undefined || v === "" || isNaN(Number(v)) ? v : Number(v));
+    const val = (v) => (v === "true" ? true : v === "false" ? false : v === undefined || v === "" || isNaN(Number(v)) ? v : Number(v));
     return this.run(ev, (s) => {
       const op = s.op || "step", key = encodeURIComponent(s.key || "level"), g = `/api/groups/${encodeURIComponent(s.group)}/settings/${key}`;
       if (op === "set") return call(s, "PATCH", g, {value: val(s.value), confirm: !!s.confirm});
