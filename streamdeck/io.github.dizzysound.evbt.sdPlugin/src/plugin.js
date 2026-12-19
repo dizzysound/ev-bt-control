@@ -1,5 +1,6 @@
 import streamDeck, { action, SingletonAction } from "@elgato/streamdeck";
 import { apiBase } from "./api-url.js";
+import { keyItems } from "./keys.js";
 
 // Thin client of the local evbt HTTP API. Per-key settings come from the property inspector.
 // No token typed in the plugin: ask the evbt on this computer for it (it answers only a loopback request).
@@ -51,17 +52,16 @@ async function lists(ev, kind) {
   }
   if (kind === "scenes") return (st.scenes || []).map((n) => ({value: n, label: n}));
   if (kind === "groups") return Object.entries(st.groups || {}).map(([n, g]) => ({value: n, label: g.label || n}));
-  if (kind === "keys") {
+  if (kind === "keys" || kind === "stepKeys" || kind === "toggleKeys" || kind === "cycleKeys") {
     const specs = await call(s, "GET", "/api/specs");
     const cur = sp.find((x) => x.id === s.speaker);
     const models = cur ? [cur.model] : [...new Set(sp.map((x) => x.model))];
-    const seen = new Map();
-    for (const m of models) for (const k of specs[m] || []) if (k.writable !== false && !seen.has(k.key)) seen.set(k.key, `${k.name} (${k.key})`);
-    return [...seen].map(([value, label]) => ({value, label}));
+    const filter = {stepKeys: "steppable", toggleKeys: "toggleable", cycleKeys: "cyclable"}[kind];
+    return keyItems(models.map((m) => specs[m]), filter);
   }
   return [];
 }
-const KINDS = {getSpeakers: "speakers", getSpeakersAll: "speakersAll", getScenes: "scenes", getGroups: "groups", getKeys: "keys"};
+const KINDS = {getSpeakers: "speakers", getSpeakersAll: "speakersAll", getScenes: "scenes", getGroups: "groups", getKeys: "keys", getStepKeys: "stepKeys", getToggleKeys: "toggleKeys", getCycleKeys: "cycleKeys"};
 
 class Base extends SingletonAction {
   async onSendToPlugin(ev) {

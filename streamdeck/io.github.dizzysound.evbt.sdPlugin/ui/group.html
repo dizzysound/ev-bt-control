@@ -1,12 +1,13 @@
 <!doctype html><html><head><meta charset="utf-8">
 <script src="vendor/sdpi-components.js"></script></head>
 <body>
+<p style="margin:6px 12px;opacity:.8">Each press sends one operation to every speaker in the group. Step needs a number setting, Toggle an on/off setting, Cycle a choice setting.</p>
 <sdpi-item label="API URL"><sdpi-textfield setting="url" placeholder="http://127.0.0.1:8765"></sdpi-textfield></sdpi-item>
 <sdpi-item label="API token"><sdpi-password global setting="token" placeholder="leave empty on the PC that runs evbt (no typing needed)"></sdpi-password></sdpi-item>
 <sdpi-item label="Group"><sdpi-select setting="group" datasource="getGroups" loading="Loading groups..." placeholder="Choose..."></sdpi-select></sdpi-item>
 <sdpi-item label="Operation"><sdpi-select setting="op"><option value="step">Step</option><option value="toggle">Toggle</option><option value="cycle">Cycle</option><option value="set">Set value</option></sdpi-select></sdpi-item>
 <sdpi-item label="Setting"><sdpi-select setting="key" datasource="getKeys" loading="Loading settings..." placeholder="Choose..."></sdpi-select></sdpi-item>
-<sdpi-item label="Step / direction"><sdpi-textfield setting="delta" placeholder="1"></sdpi-textfield></sdpi-item>
+<sdpi-item label="Step / direction"><sdpi-textfield setting="delta" default="1" placeholder="1"></sdpi-textfield></sdpi-item>
 <sdpi-item label="Value (set)"><sdpi-textfield setting="value" placeholder=""></sdpi-textfield></sdpi-item>
 <sdpi-item label="Confirm writes"><sdpi-checkbox setting="confirm"></sdpi-checkbox></sdpi-item>
 </body></html>

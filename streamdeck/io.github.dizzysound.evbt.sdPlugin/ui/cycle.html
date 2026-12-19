@@ -1,10 +1,11 @@
 <!doctype html><html><head><meta charset="utf-8">
 <script src="vendor/sdpi-components.js"></script></head>
 <body>
+<p style="margin:6px 12px;opacity:.8">Each press moves one choice setting (mode, preset) to the next choice, or back with -1.</p>
 <sdpi-item label="API URL"><sdpi-textfield setting="url" placeholder="http://127.0.0.1:8765"></sdpi-textfield></sdpi-item>
 <sdpi-item label="API token"><sdpi-password global setting="token" placeholder="leave empty on the PC that runs evbt (no typing needed)"></sdpi-password></sdpi-item>
 <sdpi-item label="Speaker"><sdpi-select setting="speaker" datasource="getSpeakers" loading="Loading speakers..." placeholder="Choose..."></sdpi-select></sdpi-item>
-<sdpi-item label="Setting"><sdpi-select setting="key" datasource="getKeys" loading="Loading settings..." placeholder="Choose..."></sdpi-select></sdpi-item>
-<sdpi-item label="Direction"><sdpi-textfield setting="delta" placeholder="1 or -1"></sdpi-textfield></sdpi-item>
+<sdpi-item label="Setting"><sdpi-select setting="key" datasource="getCycleKeys" loading="Loading settings..." placeholder="Choose..."></sdpi-select></sdpi-item>
+<sdpi-item label="Direction"><sdpi-textfield setting="delta" default="1" placeholder="1 = next, -1 = back"></sdpi-textfield></sdpi-item>
 <sdpi-item label="Confirm writes"><sdpi-checkbox setting="confirm"></sdpi-checkbox></sdpi-item>
 </body></html>
