@@ -1,0 +1,2 @@
+//! EV BT control, native rewrite of the Python app. Same wire codec, API and data file.
+pub mod protocol;

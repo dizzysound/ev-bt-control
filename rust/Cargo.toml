@@ -1,0 +1,13 @@
+[package]
+name = "evbt"
+version = "0.3.0"
+edition = "2021"
+description = "Local API and web UI for EV QuickSmart speakers (native rewrite)"
+license = "MIT"
+
+[dependencies]
+serde_json = "1"
+
+[profile.release]
+lto = true
+strip = true
