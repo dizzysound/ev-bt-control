@@ -44,7 +44,7 @@ Needs Python 3.12. Install a pinned, hash-checked copy from a checkout instead w
 `evbt` creates a random API token on first start if none exists, and prints where it is (`token` in `%APPDATA%\evbt`, `~/Library/Application Support/evbt` or `~/.config/evbt`, readable only by you). The web page asks for the token once and keeps it in your browser. `evbt --show-token` prints it. The data file (scenes, labels, groups) lives in the same folder.
 
 ### Stream Deck
-Download `evbt-<version>.streamDeckPlugin` and double-click it; the Stream Deck app installs it. Put the API token in the "API token" field of any key's inspector (shared by all keys). The API URL defaults to `http://127.0.0.1:8765`.
+Needs the Stream Deck app 7.1 or later. Download `evbt-<version>.streamDeckPlugin` and double-click it; the Stream Deck app installs it. Put the API token in the "API token" field of any key's inspector (shared by all keys). The API URL defaults to `http://127.0.0.1:8765`.
 
 ### Bitfocus Companion
 Download `evbt-companion-module-<version>.tgz`. In Companion open **Modules → Import module package** (Companion 3.5 or newer, or 4.x), pick the file, then add a connection of type "evbt-control" with host, port and the API token.
