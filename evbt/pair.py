@@ -6,11 +6,32 @@ page URL with the token after the "#": a browser never sends that part to the se
 from __future__ import annotations
 import html
 import socket
+import threading
 from urllib.parse import quote
 
 import segno
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse
+
+
+LOOKUP_SECONDS = 1.0
+
+
+def _own_name_addresses() -> list[str]:
+    """Addresses this computer's own name resolves to. Some systems (macOS on a network that does not know the
+    name) need more than 30 s to say "not found", so the answer is dropped when it takes too long."""
+    result: list[str] = []
+
+    def look():
+        try:
+            result.extend(info[4][0] for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET))
+        except OSError:
+            pass
+
+    t = threading.Thread(target=look, daemon=True)      # daemon: a slow lookup never delays the exit
+    t.start()
+    t.join(LOOKUP_SECONDS)
+    return list(result)
 
 
 def lan_addresses() -> list[str]:
@@ -31,11 +52,8 @@ def lan_addresses() -> list[str]:
             pass
         finally:
             s.close()
-    try:
-        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
-            add(info[4][0])
-    except OSError:
-        pass
+    for ip in _own_name_addresses():
+        add(ip)
     found.sort(key=lambda ip: not ip.startswith("100."))      # tailnet (100.64/10) before LAN
     return found
 
@@ -83,7 +101,7 @@ def mount(app, token: str | None, bind_host: str) -> None:
     local_only = bind_host in ("127.0.0.1", "localhost", "::1")
 
     @app.get("/pair")
-    async def pair(request: Request):
+    def pair(request: Request):      # not async: the lookup may wait, and must not stop other requests
         port = request.scope["server"][1] if request.scope.get("server") else 8765
         urls = [] if local_only else pair_urls(lan_addresses(), port, token)
         return HTMLResponse(render_page(urls, token, local_only), headers={"cache-control": "no-store"})
