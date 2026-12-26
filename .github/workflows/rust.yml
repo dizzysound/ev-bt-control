@@ -78,6 +78,7 @@ jobs:
         shell: bash
         run: echo "version=$(rustc -V | tr ' ()' '---')" >> "$GITHUB_OUTPUT"
       # Compiled dependencies. Checked-out sources are newer than the cache, so cargo always rebuilds evbt itself.
+      # The runner is in the key: build scripts and macros are compiled for the runner, not for the target.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: |
@@ -85,7 +86,7 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             rust/target
-          key: rust-release-${{ matrix.name }}-${{ steps.rustc.outputs.version }}-${{ hashFiles('rust/Cargo.lock', 'rust/Cargo.toml') }}
+          key: rust-release-${{ matrix.name }}-${{ matrix.os }}-${{ steps.rustc.outputs.version }}-${{ hashFiles('rust/Cargo.lock', 'rust/Cargo.toml') }}
       - run: rustup target add ${{ matrix.target }}
       - run: cargo build --release --locked --target ${{ matrix.target }}
       - name: Smoke test (simulated speakers, API with token)
