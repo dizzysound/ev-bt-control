@@ -1,3 +1,7 @@
+import socket
+import threading
+import time
+
 import pytest
 from fastapi.testclient import TestClient
 from evbt import pair, svc
@@ -73,6 +77,21 @@ def test_page_escapes_html(monkeypatch):
     page = pair.render_page(['http://1.2.3.4:1/#token="><script>x'], '"><b>', False)
     assert "<script>x" not in page and "<b>" not in page
     assert "&lt;b&gt;" in page
+
+
+def test_slow_name_lookup_does_not_hold_up_the_page(monkeypatch):
+    release = threading.Event()
+    monkeypatch.setattr(pair, "LOOKUP_SECONDS", 0.1)
+    monkeypatch.setattr(socket, "getaddrinfo", lambda *a, **k: release.wait(10) and [])
+    t0 = time.monotonic()
+    pair.lan_addresses()
+    release.set()
+    assert time.monotonic() - t0 < 5
+
+
+def test_own_name_addresses_are_used(monkeypatch):
+    monkeypatch.setattr(socket, "getaddrinfo", lambda *a, **k: [(0, 0, 0, "", ("192.168.77.7", 0))])
+    assert "192.168.77.7" in pair.lan_addresses()
 
 
 def test_token_never_logged(tmp_path, caplog):
