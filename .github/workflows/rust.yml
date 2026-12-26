@@ -8,6 +8,11 @@ on:
     paths: ["rust/**", "evbt/web/**", ".github/workflows/rust.yml"]
   workflow_dispatch:
 
+# A new push to a pull request stops the run it replaces. Runs on main always finish.
+concurrency:
+  group: rust-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -29,11 +34,25 @@ jobs:
       - name: Install libdbus (Linux Bluetooth)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
+      # The compiler comes with the runner image, so its version is part of the key.
+      - name: Rust version
+        id: rustc
+        shell: bash
+        run: echo "version=$(rustc -V | tr ' ()' '---')" >> "$GITHUB_OUTPUT"
+      # Compiled dependencies. Checked-out sources are newer than the cache, so cargo always rebuilds evbt itself.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            rust/target
+          key: rust-test-${{ matrix.os }}-${{ steps.rustc.outputs.version }}-${{ hashFiles('rust/Cargo.lock', 'rust/Cargo.toml') }}
       - run: cargo test --locked
 
   release:
+    # Runs beside the tests. A failed test still fails the workflow.
     name: Binary (${{ matrix.name }})
-    needs: test
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -53,6 +72,20 @@ jobs:
       - name: Install libdbus (Linux Bluetooth)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
+      # The compiler comes with the runner image, so its version is part of the key.
+      - name: Rust version
+        id: rustc
+        shell: bash
+        run: echo "version=$(rustc -V | tr ' ()' '---')" >> "$GITHUB_OUTPUT"
+      # Compiled dependencies. Checked-out sources are newer than the cache, so cargo always rebuilds evbt itself.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            rust/target
+          key: rust-release-${{ matrix.name }}-${{ steps.rustc.outputs.version }}-${{ hashFiles('rust/Cargo.lock', 'rust/Cargo.toml') }}
       - run: rustup target add ${{ matrix.target }}
       - run: cargo build --release --locked --target ${{ matrix.target }}
       - name: Smoke test (simulated speakers, API with token)

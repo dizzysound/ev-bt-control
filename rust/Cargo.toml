@@ -29,6 +29,13 @@ futures-util = "0.3"
 default = ["ble"]
 ble = ["dep:btleplug", "dep:futures-util", "dep:uuid"]
 
+# Password hashing is very slow unoptimised, and the tests hash often.
+[profile.dev.package.scrypt]
+opt-level = 3
+
+[profile.dev.package.salsa20]
+opt-level = 3
+
 [profile.release]
 lto = true
 strip = true
