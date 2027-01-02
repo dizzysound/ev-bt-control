@@ -7,7 +7,7 @@
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@elgato/streamdeck": "^3.0.8"
+    "@elgato/streamdeck": "^3.0.9"
   },
   "devDependencies": {
     "@rollup/plugin-commonjs": "^29.1.2",
